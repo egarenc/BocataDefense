@@ -1,0 +1,214 @@
+{
+  "_ayuda": "Manifiesto visual estilo película de animación 3D suave (tipo Moana / Inside Out). Puedes ajustar colores o añadir sprites propios en visual/assets/ sin tocar la mecánica.",
+  "ui": {
+    "accentColor": "#f59e0b",
+    "surfaceColor": "#1f2937",
+    "fontFamily": "'Fredoka', 'Segoe UI Rounded', 'Trebuchet MS', system-ui, sans-serif"
+  },
+  "bocata": {
+    "spritePath": "visual/assets/sprites/bocata.png",
+    "breadTopLight": "#fcd38d",
+    "breadColor": "#e6993e",
+    "breadShadow": "#ad5d18",
+    "lettuceLight": "#86efac",
+    "lettuceColor": "#22c55e",
+    "tomatoColor": "#ef4444",
+    "cheeseColor": "#fde047",
+    "hamColor": "#fb7185"
+  },
+  "scenes": {
+    "beach": {
+      "badgeIcon": "🏖️",
+      "badgeImagePath": "visual/assets/icons/icon_beach.png",
+      "cardGradient": ["#22d3ee", "#f59e0b"],
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_beach.png",
+      "hasBakedPath": true,
+      "groundLight": "#fce6b4",
+      "groundColor": "#f3cf88",
+      "groundDeep": "#dfb164",
+      "pathLight": "#e4bc7a",
+      "pathColor": "#d7aa66",
+      "pathGlow": "rgba(255, 245, 214, 0.45)",
+      "waterDeep": "#0284c7",
+      "waterMid": "#06b6d4",
+      "waterLight": "#67e8f9",
+      "waterFoam": "#f0fdff"
+    },
+    "forest": {
+      "badgeIcon": "🌲",
+      "badgeImagePath": "visual/assets/icons/icon_forest.png",
+      "cardGradient": ["#22c55e", "#15803d"],
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_forest.png",
+      "hasBakedPath": true,
+      "groundLight": "#88d46c",
+      "groundColor": "#5fb152",
+      "groundDeep": "#3e833d",
+      "pathLight": "#c8a173",
+      "pathColor": "#ae8457",
+      "pathGlow": "rgba(255, 244, 210, 0.35)",
+      "foliageLight": "#4ade80",
+      "foliageMid": "#228b44",
+      "foliageDark": "#14532d"
+    },
+    "playground": {
+      "badgeIcon": "🛝",
+      "badgeImagePath": "visual/assets/icons/icon_playground.png",
+      "cardGradient": ["#f472b6", "#60a5fa"],
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_playground.png",
+      "hasBakedPath": true,
+      "groundLight": "#9be16d",
+      "groundColor": "#75c35b",
+      "groundDeep": "#539b43",
+      "pathLight": "#f3e8d2",
+      "pathColor": "#e3d3b5",
+      "pathGlow": "rgba(255, 250, 235, 0.5)",
+      "accentPrimary": "#fb7185",
+      "accentSecondary": "#38bdf8",
+      "accentWarm": "#fbbf24"
+    },
+    "airport": {
+      "badgeIcon": "✈️",
+      "badgeImagePath": "visual/assets/icons/icon_airport.png",
+      "cardGradient": ["#38bdf8", "#6366f1"],
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_airport.png",
+      "hasBakedPath": true,
+      "groundLight": "#e2ecf7",
+      "groundColor": "#cad8e8",
+      "groundDeep": "#a9bcd1",
+      "pathLight": "#dde8f5",
+      "pathColor": "#b8cae0",
+      "pathGlow": "rgba(224, 242, 254, 0.82)",
+      "windowSkyTop": "#38bdf8",
+      "windowSkyBottom": "#e0f2fe"
+    }
+  },
+  "towers": {
+    "water_gun": {
+      "icon": "🔫",
+      "primaryLight": "#7dd3fc",
+      "primaryColor": "#0ea5e9",
+      "primaryDark": "#0369a1",
+      "accentColor": "#fde047",
+      "projectileLight": "#e0f2fe",
+      "projectileColor": "#38bdf8",
+      "spritePath": "visual/assets/sprites/tower_water_gun.png"
+    },
+    "mini_fan": {
+      "icon": "🌀",
+      "primaryLight": "#a5f3fc",
+      "primaryColor": "#06b6d4",
+      "primaryDark": "#0e7490",
+      "accentColor": "#f0f9ff",
+      "projectileLight": "#ecfeff",
+      "projectileColor": "#22d3ee",
+      "spritePath": "visual/assets/sprites/tower_mini_fan.png"
+    },
+    "repellent_spray": {
+      "icon": "🧴",
+      "primaryLight": "#86efac",
+      "primaryColor": "#22c55e",
+      "primaryDark": "#15803d",
+      "accentColor": "#fef08a",
+      "projectileLight": "#dcfce7",
+      "projectileColor": "#4ade80",
+      "spritePath": "visual/assets/sprites/tower_repellent_spray.png"
+    },
+    "crumb_launcher": {
+      "icon": "🥖",
+      "primaryLight": "#fdba74",
+      "primaryColor": "#f97316",
+      "primaryDark": "#9a3412",
+      "accentColor": "#fde68a",
+      "projectileLight": "#fef08a",
+      "projectileColor": "#d97706",
+      "spritePath": "visual/assets/sprites/tower_crumb_launcher.png"
+    }
+  },
+  "enemies": {
+    "ant": {
+      "icon": "🐜",
+      "bodyLight": "#7c4a3a",
+      "bodyColor": "#4a271c",
+      "bodyDark": "#29140d",
+      "accentColor": "#fb923c",
+      "spritePath": "visual/assets/sprites/enemy_ant.png",
+      "defaultFacing": "right"
+    },
+    "seagull": {
+      "icon": "🕊️",
+      "bodyLight": "#ffffff",
+      "bodyColor": "#e2e8f0",
+      "bodyDark": "#94a3b8",
+      "accentColor": "#f59e0b",
+      "spritePath": "visual/assets/sprites/enemy_seagull.png",
+      "defaultFacing": "left"
+    },
+    "squirrel": {
+      "icon": "🐿️",
+      "bodyLight": "#f59e0b",
+      "bodyColor": "#c25914",
+      "bodyDark": "#7c2d12",
+      "accentColor": "#fef3c7",
+      "spritePath": "visual/assets/sprites/enemy_squirrel.png",
+      "defaultFacing": "left"
+    },
+    "pigeon": {
+      "icon": "🐦",
+      "bodyLight": "#cbd5e1",
+      "bodyColor": "#7c8fa6",
+      "bodyDark": "#475569",
+      "accentColor": "#2dd4bf",
+      "spritePath": "visual/assets/sprites/enemy_pigeon.png",
+      "defaultFacing": "right"
+    },
+    "hungry_dog": {
+      "icon": "🐕",
+      "bodyLight": "#eab676",
+      "bodyColor": "#b86b2c",
+      "bodyDark": "#6b3812",
+      "accentColor": "#fef3c7",
+      "spritePath": "visual/assets/sprites/enemy_hungry_dog.png",
+      "defaultFacing": "right"
+    },
+    "hungry_tourist": {
+      "icon": "🧳",
+      "bodyLight": "#fb7185",
+      "bodyColor": "#e11d48",
+      "bodyDark": "#881337",
+      "accentColor": "#fde047",
+      "spritePath": "visual/assets/sprites/enemy_hungry_tourist.svg",
+      "defaultFacing": "right"
+    }
+  },
+  "props": {
+    "palm_frond": "visual/assets/props/prop_palm_frond.png",
+    "umbrella": "visual/assets/props/prop_umbrella.png",
+    "beach_lounger": "visual/assets/props/prop_beach_lounger.png",
+    "sandcastle": "visual/assets/props/prop_sandcastle.png",
+    "starfish": "visual/assets/props/prop_starfish.png",
+    "tree_canopy": "visual/assets/props/prop_tree_canopy.png",
+    "mossy_log": "visual/assets/props/prop_mossy_log.png",
+    "mushrooms": "visual/assets/props/prop_mushrooms.png",
+    "sandbox": "visual/assets/props/prop_sandbox.png",
+    "slide": "visual/assets/props/prop_slide.png",
+    "merry_go_round": "visual/assets/props/prop_merry_go_round.png",
+    "merry_go_round_sheet": "visual/assets/props/prop_merry_go_round_sheet.png",
+    "picnic_blanket": "visual/assets/props/prop_picnic_blanket.png",
+    "hydrangea_bush": "visual/assets/props/prop_hydrangea_bush.png",
+    "airport_chair": "visual/assets/props/prop_airport_chair.png",
+    "airport_seating_row": "visual/assets/props/prop_airport_seating_row.png",
+    "airplane_window": "visual/assets/props/prop_airplane_window.png",
+    "airport_planter": "visual/assets/props/prop_airport_planter.png",
+    "suitcases": "visual/assets/props/prop_suitcases.png",
+    "beach_towel": "visual/assets/props/prop_goal_towel.png",
+    "folding_chair": "visual/assets/props/prop_goal_chair.png",
+    "wooden_bench": "visual/assets/props/prop_goal_bench.png",
+    "foil_window": "visual/assets/props/prop_goal_foil.png",
+    "ocean_deep": "visual/assets/props/prop_ocean_deep.png",
+    "ocean_wave": "visual/assets/props/prop_ocean_wave.png"
+  },
+  "sounds": {
+    "_ayuda": "Opcional: puedes indicar archivos .ogg o .mp3 en visual/assets/ para reemplazar cualquier sonido sintetizado.",
+    "customFiles": {}
+  }
+}

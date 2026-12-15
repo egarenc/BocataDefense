@@ -1,0 +1,22 @@
+{
+  "name": "Bocata Defense",
+  "short_name": "BocataDef",
+  "description": "Protege tu bocata de los enemigos hambrientos en 4 escenarios.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17364f",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./visual/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./visual/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

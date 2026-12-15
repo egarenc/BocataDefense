@@ -1,0 +1,258 @@
+{
+  "_ayuda": "Escenario 4: Terminal de Aeropuerto. 3 días progresivos desde un pasillo corto hasta la gran cola de embarque final.",
+  "scenarioId": "aeropuerto",
+  "scenarioOrder": 4,
+  "scenarioName": "Terminal de Aeropuerto",
+  "subtitle": "El bocata brilla sobre papel de aluminio junto a la ventana",
+  "themeId": "airport",
+  "goalProp": "foil_window",
+  "goalPoint": { "x": 0.50, "y": 0.14 },
+  "stages": [
+    {
+      "id": "aeropuerto_1",
+      "stageNumber": 1,
+      "stageTitle": "Día 1 · Puerta Rápida",
+      "difficultyLabel": "Fácil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_aeropuerto_1.png",
+      "startingCoins": 170,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.50, "y": 0.96 },
+        { "x": 0.50, "y": 0.74 },
+        { "x": 0.76, "y": 0.74 },
+        { "x": 0.76, "y": 0.38 },
+        { "x": 0.50, "y": 0.38 },
+        { "x": 0.50, "y": 0.18 }
+      ],
+      "towerSlots": [
+        { "id": "a1_1", "x": 0.32, "y": 0.82 },
+        { "id": "a1_2", "x": 0.62, "y": 0.56 },
+        { "id": "a1_3", "x": 0.34, "y": 0.56 },
+        { "id": "a1_4", "x": 0.89, "y": 0.56 },
+        { "id": "a1_5", "x": 0.32, "y": 0.26 },
+        { "id": "a1_6", "x": 0.68, "y": 0.26 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Control de embarque",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 7, "interval": 0.95, "startDelay": 0.3 },
+            { "enemyId": "ant", "count": 7, "interval": 0.6, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Escala exprés",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 8, "interval": 0.78, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 5, "interval": 0.95, "startDelay": 2.8 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Perros olfateadores",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.85, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 7, "interval": 0.8, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Pasillo de salida",
+          "bonusCoins": 60,
+          "spawns": [
+            { "enemyId": "ant", "count": 14, "interval": 0.4, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.7, "startDelay": 3.0 },
+            { "enemyId": "squirrel", "count": 8, "interval": 0.65, "startDelay": 6.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aeropuerto_2",
+      "stageNumber": 2,
+      "stageTitle": "Día 2 · Sala de Conexiones",
+      "difficultyLabel": "Media",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_aeropuerto_2.png",
+      "startingCoins": 185,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.50, "y": 0.96 },
+        { "x": 0.50, "y": 0.84 },
+        { "x": 0.82, "y": 0.84 },
+        { "x": 0.82, "y": 0.58 },
+        { "x": 0.18, "y": 0.58 },
+        { "x": 0.18, "y": 0.34 },
+        { "x": 0.50, "y": 0.34 },
+        { "x": 0.50, "y": 0.18 }
+      ],
+      "towerSlots": [
+        { "id": "a2_1", "x": 0.28, "y": 0.76 },
+        { "id": "a2_2", "x": 0.64, "y": 0.71 },
+        { "id": "a2_3", "x": 0.42, "y": 0.71 },
+        { "id": "a2_4", "x": 0.36, "y": 0.46 },
+        { "id": "a2_5", "x": 0.64, "y": 0.46 },
+        { "id": "a2_6", "x": 0.88, "y": 0.42 },
+        { "id": "a2_7", "x": 0.32, "y": 0.22 },
+        { "id": "a2_8", "x": 0.68, "y": 0.22 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Pasajeros con prisa",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 8, "interval": 0.85, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 6, "interval": 0.8, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Vuelo en hora punta",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.8, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 7, "interval": 0.85, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Cinta de equipajes",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "ant", "count": 15, "interval": 0.38, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.65, "startDelay": 3.0 },
+            { "enemyId": "pigeon", "count": 8, "interval": 0.7, "startDelay": 6.0 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Escala multitudinaria",
+          "bonusCoins": 65,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 10, "interval": 0.58, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.55, "startDelay": 2.8 },
+            { "enemyId": "seagull", "count": 7, "interval": 0.78, "startDelay": 6.0 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Pasajero VIP hambriento",
+          "bonusCoins": 80,
+          "spawns": [
+            { "enemyId": "hungry_tourist", "count": 1, "interval": 1.0, "startDelay": 0.5 },
+            { "enemyId": "pigeon", "count": 10, "interval": 0.62, "startDelay": 2.6 },
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.65, "startDelay": 5.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aeropuerto_3",
+      "stageNumber": 3,
+      "stageTitle": "Día 3 · Gran Embarque Final",
+      "difficultyLabel": "Difícil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_aeropuerto_3.png",
+      "startingCoins": 200,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.20, "y": 0.96 },
+        { "x": 0.20, "y": 0.86 },
+        { "x": 0.84, "y": 0.86 },
+        { "x": 0.84, "y": 0.66 },
+        { "x": 0.16, "y": 0.66 },
+        { "x": 0.16, "y": 0.46 },
+        { "x": 0.84, "y": 0.46 },
+        { "x": 0.84, "y": 0.28 },
+        { "x": 0.50, "y": 0.28 },
+        { "x": 0.50, "y": 0.18 }
+      ],
+      "towerSlots": [
+        { "id": "a3_1", "x": 0.52, "y": 0.94 },
+        { "id": "a3_2", "x": 0.38, "y": 0.76 },
+        { "id": "a3_3", "x": 0.64, "y": 0.76 },
+        { "id": "a3_4", "x": 0.36, "y": 0.56 },
+        { "id": "a3_5", "x": 0.64, "y": 0.56 },
+        { "id": "a3_6", "x": 0.36, "y": 0.37 },
+        { "id": "a3_7", "x": 0.64, "y": 0.37 },
+        { "id": "a3_8", "x": 0.14, "y": 0.28 },
+        { "id": "a3_9", "x": 0.30, "y": 0.18 },
+        { "id": "a3_10", "x": 0.70, "y": 0.18 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Apertura de puertas",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 9, "interval": 0.8, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 10, "interval": 0.5, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Conexión relámpago",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 10, "interval": 0.65, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 7, "interval": 0.85, "startDelay": 2.8 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Equipo olfateador",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.65, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 9, "interval": 0.7, "startDelay": 2.5 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Vuelo retrasado",
+          "bonusCoins": 60,
+          "spawns": [
+            { "enemyId": "ant", "count": 16, "interval": 0.35, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.55, "startDelay": 3.0 },
+            { "enemyId": "squirrel", "count": 10, "interval": 0.58, "startDelay": 6.5 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Pasajero VIP",
+          "bonusCoins": 70,
+          "spawns": [
+            { "enemyId": "hungry_tourist", "count": 1, "interval": 1.0, "startDelay": 0.5 },
+            { "enemyId": "pigeon", "count": 12, "interval": 0.6, "startDelay": 2.5 },
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.6, "startDelay": 6.0 }
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "title": "Última llamada a puerta B",
+          "bonusCoins": 80,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 12, "interval": 0.52, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 9, "interval": 0.7, "startDelay": 2.5 },
+            { "enemyId": "hungry_dog", "count": 6, "interval": 1.45, "startDelay": 5.5 }
+          ]
+        },
+        {
+          "waveNumber": 7,
+          "title": "¡Carrera final en la terminal!",
+          "bonusCoins": 110,
+          "spawns": [
+            { "enemyId": "hungry_tourist", "count": 2, "interval": 4.8, "startDelay": 0.5 },
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.5, "startDelay": 3.0 },
+            { "enemyId": "pigeon", "count": 12, "interval": 0.52, "startDelay": 5.0 },
+            { "enemyId": "squirrel", "count": 10, "interval": 0.55, "startDelay": 8.0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "_ayuda": "Escenario 3: Parque Infantil. 3 días progresivos desde un sendero corto hasta la gran serpentina del parque.",
+  "scenarioId": "parque",
+  "scenarioOrder": 3,
+  "scenarioName": "Parque Infantil",
+  "subtitle": "El bocata aguarda sobre un banco de madera",
+  "themeId": "playground",
+  "goalProp": "wooden_bench",
+  "goalPoint": { "x": 0.50, "y": 0.13 },
+  "stages": [
+    {
+      "id": "parque_1",
+      "stageNumber": 1,
+      "stageTitle": "Día 1 · Zona de Rayuela",
+      "difficultyLabel": "Fácil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_parque_1.png",
+      "startingCoins": 160,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.72, "y": 0.96 },
+        { "x": 0.72, "y": 0.66 },
+        { "x": 0.30, "y": 0.66 },
+        { "x": 0.30, "y": 0.32 },
+        { "x": 0.50, "y": 0.32 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "k1_1", "x": 0.52, "y": 0.80 },
+        { "id": "k1_2", "x": 0.86, "y": 0.54 },
+        { "id": "k1_3", "x": 0.50, "y": 0.49 },
+        { "id": "k1_4", "x": 0.15, "y": 0.48 },
+        { "id": "k1_5", "x": 0.68, "y": 0.24 },
+        { "id": "k1_6", "x": 0.28, "y": 0.21 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Palomas del recreo",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 6, "interval": 1.1, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Ardillas en el césped",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 6, "interval": 0.9, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 4, "interval": 1.05, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Paseo con mascota",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 3, "interval": 2.1, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 6, "interval": 0.9, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Recreo animado",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "ant", "count": 12, "interval": 0.45, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 6, "interval": 0.85, "startDelay": 2.8 },
+            { "enemyId": "hungry_dog", "count": 2, "interval": 1.9, "startDelay": 5.2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parque_2",
+      "stageNumber": 2,
+      "stageTitle": "Día 2 · Vuelta a los Columpios",
+      "difficultyLabel": "Media",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_parque_2.png",
+      "startingCoins": 170,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.24, "y": 0.96 },
+        { "x": 0.24, "y": 0.56 },
+        { "x": 0.54, "y": 0.56 },
+        { "x": 0.54, "y": 0.78 },
+        { "x": 0.80, "y": 0.78 },
+        { "x": 0.80, "y": 0.32 },
+        { "x": 0.50, "y": 0.32 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "k2_1", "x": 0.39, "y": 0.82 },
+        { "id": "k2_2", "x": 0.39, "y": 0.67 },
+        { "id": "k2_3", "x": 0.67, "y": 0.67 },
+        { "id": "k2_4", "x": 0.67, "y": 0.46 },
+        { "id": "k2_5", "x": 0.38, "y": 0.44 },
+        { "id": "k2_6", "x": 0.68, "y": 0.89 },
+        { "id": "k2_7", "x": 0.32, "y": 0.23 },
+        { "id": "k2_8", "x": 0.70, "y": 0.20 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Palomas impacientes",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 7, "interval": 0.95, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Carrera en los columpios",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 8, "interval": 0.8, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 6, "interval": 0.95, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Pandilla del parque",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.95, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 14, "interval": 0.42, "startDelay": 2.4 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Bandada insistente",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 8, "interval": 0.78, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 6, "interval": 0.9, "startDelay": 3.0 },
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.8, "startDelay": 5.8 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Merienda en peligro",
+          "bonusCoins": 65,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.7, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 10, "interval": 0.62, "startDelay": 2.8 },
+            { "enemyId": "pigeon", "count": 7, "interval": 0.8, "startDelay": 6.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parque_3",
+      "stageNumber": 3,
+      "stageTitle": "Día 3 · Gran Circuito del Parque",
+      "difficultyLabel": "Difícil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_parque_3.png",
+      "startingCoins": 185,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.18, "y": 0.96 },
+        { "x": 0.18, "y": 0.32 },
+        { "x": 0.48, "y": 0.32 },
+        { "x": 0.48, "y": 0.82 },
+        { "x": 0.82, "y": 0.82 },
+        { "x": 0.82, "y": 0.26 },
+        { "x": 0.50, "y": 0.26 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "k3_1", "x": 0.33, "y": 0.84 },
+        { "id": "k3_2", "x": 0.33, "y": 0.64 },
+        { "id": "k3_3", "x": 0.33, "y": 0.46 },
+        { "id": "k3_4", "x": 0.65, "y": 0.68 },
+        { "id": "k3_5", "x": 0.65, "y": 0.50 },
+        { "id": "k3_6", "x": 0.65, "y": 0.36 },
+        { "id": "k3_7", "x": 0.32, "y": 0.20 },
+        { "id": "k3_8", "x": 0.70, "y": 0.17 },
+        { "id": "k3_9", "x": 0.65, "y": 0.91 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Enjambre del tobogán",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 8, "interval": 0.9, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 8, "interval": 0.55, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Velocidad máxima",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 10, "interval": 0.72, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 5, "interval": 0.95, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Perros del parque",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.8, "startDelay": 0.2 },
+            { "enemyId": "pigeon", "count": 8, "interval": 0.75, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Tarde soleada",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "ant", "count": 15, "interval": 0.38, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 9, "interval": 0.65, "startDelay": 3.0 },
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.75, "startDelay": 6.0 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Doble peligro",
+          "bonusCoins": 65,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.6, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 7, "interval": 0.8, "startDelay": 2.8 },
+            { "enemyId": "pigeon", "count": 8, "interval": 0.7, "startDelay": 5.8 }
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "title": "El gigante del banco",
+          "bonusCoins": 90,
+          "spawns": [
+            { "enemyId": "pigeon", "count": 10, "interval": 0.65, "startDelay": 0.2 },
+            { "enemyId": "hungry_tourist", "count": 1, "interval": 1.0, "startDelay": 3.0 },
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.65, "startDelay": 5.2 },
+            { "enemyId": "squirrel", "count": 8, "interval": 0.6, "startDelay": 8.0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

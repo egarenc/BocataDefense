@@ -1,0 +1,213 @@
+{
+  "_ayuda": "Escenario 1: Playa del Bocata. Contiene 3 días progresivos (Día 1 camino corto -> Día 2 intermedio -> Día 3 camino largo y más difícil).",
+  "scenarioId": "playa",
+  "scenarioOrder": 1,
+  "scenarioName": "Playa del Bocata",
+  "subtitle": "El bocata descansa sobre tu toalla en la arena",
+  "themeId": "beach",
+  "goalProp": "beach_towel",
+  "goalPoint": { "x": 0.50, "y": 0.13 },
+  "stages": [
+    {
+      "id": "playa_1",
+      "stageNumber": 1,
+      "stageTitle": "Día 1 · Orilla Tranquila",
+      "difficultyLabel": "Fácil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_playa_1.png",
+      "startingCoins": 140,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.50, "y": 0.96 },
+        { "x": 0.50, "y": 0.66 },
+        { "x": 0.30, "y": 0.66 },
+        { "x": 0.30, "y": 0.36 },
+        { "x": 0.50, "y": 0.36 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "p1_1", "x": 0.66, "y": 0.78 },
+        { "id": "p1_2", "x": 0.48, "y": 0.51 },
+        { "id": "p1_3", "x": 0.14, "y": 0.51 },
+        { "id": "p1_4", "x": 0.68, "y": 0.48 },
+        { "id": "p1_5", "x": 0.32, "y": 0.24 },
+        { "id": "p1_6", "x": 0.68, "y": 0.24 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Primeras exploradoras",
+          "bonusCoins": 25,
+          "spawns": [
+            { "enemyId": "ant", "count": 5, "interval": 1.0, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Brisa de gaviotas",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "ant", "count": 5, "interval": 0.85, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 2, "interval": 1.5, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Paseo por la arena",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "seagull", "count": 4, "interval": 1.2, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 6, "interval": 0.65, "startDelay": 2.8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playa_2",
+      "stageNumber": 2,
+      "stageTitle": "Día 2 · Dunas Soleadas",
+      "difficultyLabel": "Media",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_playa_2.png",
+      "startingCoins": 150,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.50, "y": 0.96 },
+        { "x": 0.50, "y": 0.82 },
+        { "x": 0.22, "y": 0.82 },
+        { "x": 0.22, "y": 0.56 },
+        { "x": 0.78, "y": 0.56 },
+        { "x": 0.78, "y": 0.30 },
+        { "x": 0.50, "y": 0.30 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "p2_1", "x": 0.36, "y": 0.69 },
+        { "id": "p2_2", "x": 0.66, "y": 0.70 },
+        { "id": "p2_3", "x": 0.36, "y": 0.43 },
+        { "id": "p2_4", "x": 0.62, "y": 0.43 },
+        { "id": "p2_5", "x": 0.11, "y": 0.38 },
+        { "id": "p2_6", "x": 0.89, "y": 0.69 },
+        { "id": "p2_7", "x": 0.31, "y": 0.21 },
+        { "id": "p2_8", "x": 0.69, "y": 0.19 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Exploradoras en la arena",
+          "bonusCoins": 25,
+          "spawns": [
+            { "enemyId": "ant", "count": 7, "interval": 0.85, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Gaviotas al acecho",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "ant", "count": 6, "interval": 0.75, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 4, "interval": 1.25, "startDelay": 2.4 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "El perro de la sombrilla",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 2, "interval": 2.4, "startDelay": 0.3 },
+            { "enemyId": "seagull", "count": 5, "interval": 1.0, "startDelay": 2.0 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Marea de hambre",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 3, "interval": 2.1, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 9, "interval": 0.5, "startDelay": 2.5 },
+            { "enemyId": "seagull", "count": 5, "interval": 0.95, "startDelay": 4.8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playa_3",
+      "stageNumber": 3,
+      "stageTitle": "Día 3 · Gran Paseo Marítimo",
+      "difficultyLabel": "Difícil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_playa_3.png",
+      "startingCoins": 165,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.22, "y": 0.96 },
+        { "x": 0.22, "y": 0.84 },
+        { "x": 0.80, "y": 0.84 },
+        { "x": 0.80, "y": 0.66 },
+        { "x": 0.20, "y": 0.66 },
+        { "x": 0.20, "y": 0.48 },
+        { "x": 0.80, "y": 0.48 },
+        { "x": 0.80, "y": 0.30 },
+        { "x": 0.50, "y": 0.30 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "p3_1", "x": 0.38, "y": 0.75 },
+        { "id": "p3_2", "x": 0.62, "y": 0.75 },
+        { "id": "p3_3", "x": 0.38, "y": 0.57 },
+        { "id": "p3_4", "x": 0.62, "y": 0.57 },
+        { "id": "p3_5", "x": 0.38, "y": 0.39 },
+        { "id": "p3_6", "x": 0.62, "y": 0.39 },
+        { "id": "p3_7", "x": 0.10, "y": 0.75 },
+        { "id": "p3_8", "x": 0.90, "y": 0.57 },
+        { "id": "p3_9", "x": 0.30, "y": 0.21 },
+        { "id": "p3_10", "x": 0.70, "y": 0.20 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Columna de hormigas",
+          "bonusCoins": 25,
+          "spawns": [
+            { "enemyId": "ant", "count": 9, "interval": 0.7, "startDelay": 0.2 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Bandada costera",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "seagull", "count": 6, "interval": 1.05, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 8, "interval": 0.55, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Perros jugadores",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 3, "interval": 2.0, "startDelay": 0.3 },
+            { "enemyId": "seagull", "count": 6, "interval": 0.95, "startDelay": 2.4 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Hora de la merienda",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.85, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 12, "interval": 0.45, "startDelay": 2.8 },
+            { "enemyId": "seagull", "count": 6, "interval": 0.9, "startDelay": 5.5 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "¡Todos a por la toalla!",
+          "bonusCoins": 75,
+          "spawns": [
+            { "enemyId": "seagull", "count": 7, "interval": 0.85, "startDelay": 0.2 },
+            { "enemyId": "hungry_tourist", "count": 1, "interval": 1.0, "startDelay": 3.5 },
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.8, "startDelay": 5.2 }
+          ]
+        }
+      ]
+    }
+  ]
+}

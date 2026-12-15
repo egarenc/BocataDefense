@@ -1,0 +1,146 @@
+{
+  "_ayuda": "Definición editable de todas las torres y sus mejoras. Puedes cambiar costes, daño, rango (en píxeles lógicos sobre 360x520), cadencia (disparos por segundo) o efectos.",
+  "towers": [
+    {
+      "id": "water_gun",
+      "name": "Pistola de Agua",
+      "shortName": "Agua",
+      "description": "Disparo rápido a un enemigo. Barata y muy fiable.",
+      "role": "single",
+      "attackType": "projectile",
+      "projectileSpeed": 380,
+      "soundEffect": "shoot_water",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 50,
+          "damage": 18,
+          "range": 98,
+          "fireRate": 1.35
+        },
+        {
+          "level": 2,
+          "cost": 45,
+          "damage": 30,
+          "range": 112,
+          "fireRate": 1.65
+        },
+        {
+          "level": 3,
+          "cost": 75,
+          "damage": 48,
+          "range": 128,
+          "fireRate": 2.0
+        }
+      ]
+    },
+    {
+      "id": "mini_fan",
+      "name": "Ventilador",
+      "shortName": "Aire",
+      "description": "Ráfaga de aire fresco que ralentiza enemigos en su camino.",
+      "role": "slow",
+      "attackType": "projectile",
+      "projectileSpeed": 310,
+      "soundEffect": "shoot_wind",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 65,
+          "damage": 8,
+          "range": 95,
+          "fireRate": 1.0,
+          "slowFactor": 0.55,
+          "slowDuration": 2.2
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 14,
+          "range": 110,
+          "fireRate": 1.2,
+          "slowFactor": 0.45,
+          "slowDuration": 2.8
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 22,
+          "range": 124,
+          "fireRate": 1.45,
+          "slowFactor": 0.35,
+          "slowDuration": 3.4
+        }
+      ]
+    },
+    {
+      "id": "repellent_spray",
+      "name": "Spray Repelente",
+      "shortName": "Spray",
+      "description": "Lanza una nube de spray que daña a varios enemigos en área.",
+      "role": "splash",
+      "attackType": "splash",
+      "projectileSpeed": 270,
+      "soundEffect": "shoot_spray",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 85,
+          "damage": 24,
+          "range": 92,
+          "fireRate": 0.72,
+          "splashRadius": 44
+        },
+        {
+          "level": 2,
+          "cost": 70,
+          "damage": 38,
+          "range": 104,
+          "fireRate": 0.85,
+          "splashRadius": 54
+        },
+        {
+          "level": 3,
+          "cost": 105,
+          "damage": 58,
+          "range": 116,
+          "fireRate": 1.0,
+          "splashRadius": 66
+        }
+      ]
+    },
+    {
+      "id": "crumb_launcher",
+      "name": "Lanzamigas Pro",
+      "shortName": "Migas",
+      "description": "Gran alcance y alto impacto contra enemigos grandes y jefes.",
+      "role": "sniper",
+      "attackType": "projectile",
+      "projectileSpeed": 470,
+      "soundEffect": "shoot_crumb",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 105,
+          "damage": 58,
+          "range": 148,
+          "fireRate": 0.52
+        },
+        {
+          "level": 2,
+          "cost": 85,
+          "damage": 94,
+          "range": 168,
+          "fireRate": 0.62
+        },
+        {
+          "level": 3,
+          "cost": 125,
+          "damage": 148,
+          "range": 190,
+          "fireRate": 0.74
+        }
+      ]
+    }
+  ]
+}

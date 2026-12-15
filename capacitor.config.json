@@ -1,0 +1,10 @@
+{
+  "appId": "com.bocatadefense.app",
+  "appName": "Bocata Defense",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#141926"
+  }
+}

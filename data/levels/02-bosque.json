@@ -1,0 +1,239 @@
+{
+  "_ayuda": "Escenario 2: Claro del Bosque. 3 días progresivos donde el camino se alarga y aumenta la dificultad hasta el jefe excursionista.",
+  "scenarioId": "bosque",
+  "scenarioOrder": 2,
+  "scenarioName": "Claro del Bosque",
+  "subtitle": "El bocata te espera sobre una silla plegable",
+  "themeId": "forest",
+  "goalProp": "folding_chair",
+  "goalPoint": { "x": 0.50, "y": 0.13 },
+  "stages": [
+    {
+      "id": "bosque_1",
+      "stageNumber": 1,
+      "stageTitle": "Día 1 · Sendero Corto",
+      "difficultyLabel": "Fácil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_bosque_1.png",
+      "startingCoins": 150,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.34, "y": 0.96 },
+        { "x": 0.34, "y": 0.64 },
+        { "x": 0.68, "y": 0.64 },
+        { "x": 0.68, "y": 0.34 },
+        { "x": 0.50, "y": 0.34 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "b1_1", "x": 0.52, "y": 0.78 },
+        { "id": "b1_2", "x": 0.18, "y": 0.56 },
+        { "id": "b1_3", "x": 0.50, "y": 0.49 },
+        { "id": "b1_4", "x": 0.84, "y": 0.49 },
+        { "id": "b1_5", "x": 0.32, "y": 0.26 },
+        { "id": "b1_6", "x": 0.68, "y": 0.23 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Hormigas entre pinos",
+          "bonusCoins": 25,
+          "spawns": [
+            { "enemyId": "ant", "count": 7, "interval": 0.8, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Ardillas curiosas",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 4, "interval": 1.2, "startDelay": 0.3 },
+            { "enemyId": "ant", "count": 6, "interval": 0.65, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Olfato en el claro",
+          "bonusCoins": 40,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 2, "interval": 2.4, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 5, "interval": 1.0, "startDelay": 2.5 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Carrera de ardillas",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 7, "interval": 0.85, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 2, "interval": 2.1, "startDelay": 3.4 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bosque_2",
+      "stageNumber": 2,
+      "stageTitle": "Día 2 · Arroyo Escondido",
+      "difficultyLabel": "Media",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_bosque_2.png",
+      "startingCoins": 160,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.24, "y": 0.96 },
+        { "x": 0.24, "y": 0.78 },
+        { "x": 0.76, "y": 0.78 },
+        { "x": 0.76, "y": 0.56 },
+        { "x": 0.24, "y": 0.56 },
+        { "x": 0.24, "y": 0.34 },
+        { "x": 0.50, "y": 0.34 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "b2_1", "x": 0.50, "y": 0.89 },
+        { "id": "b2_2", "x": 0.50, "y": 0.67 },
+        { "id": "b2_3", "x": 0.11, "y": 0.67 },
+        { "id": "b2_4", "x": 0.89, "y": 0.67 },
+        { "id": "b2_5", "x": 0.50, "y": 0.45 },
+        { "id": "b2_6", "x": 0.89, "y": 0.45 },
+        { "id": "b2_7", "x": 0.34, "y": 0.23 },
+        { "id": "b2_8", "x": 0.68, "y": 0.24 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Sendero de hormigas",
+          "bonusCoins": 25,
+          "spawns": [
+            { "enemyId": "ant", "count": 9, "interval": 0.7, "startDelay": 0.3 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Ardillas veloces",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 6, "interval": 1.0, "startDelay": 0.2 },
+            { "enemyId": "ant", "count": 7, "interval": 0.55, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Rastreadores del bosque",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 3, "interval": 2.1, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 7, "interval": 0.85, "startDelay": 2.4 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Carreras entre pinos",
+          "bonusCoins": 50,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 9, "interval": 0.72, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 5, "interval": 1.0, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Excursión hambrienta",
+          "bonusCoins": 65,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.8, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 9, "interval": 0.68, "startDelay": 3.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bosque_3",
+      "stageNumber": 3,
+      "stageTitle": "Día 3 · Corazón del Pinar",
+      "difficultyLabel": "Difícil",
+      "backgroundSpritePath": "visual/assets/backgrounds/bg_bosque_3.png",
+      "startingCoins": 175,
+      "bocataLives": 10,
+      "path": [
+        { "x": 0.22, "y": 0.96 },
+        { "x": 0.22, "y": 0.82 },
+        { "x": 0.78, "y": 0.82 },
+        { "x": 0.78, "y": 0.64 },
+        { "x": 0.22, "y": 0.64 },
+        { "x": 0.22, "y": 0.46 },
+        { "x": 0.78, "y": 0.46 },
+        { "x": 0.78, "y": 0.28 },
+        { "x": 0.50, "y": 0.28 },
+        { "x": 0.50, "y": 0.17 }
+      ],
+      "towerSlots": [
+        { "id": "b3_1", "x": 0.48, "y": 0.91 },
+        { "id": "b3_2", "x": 0.38, "y": 0.73 },
+        { "id": "b3_3", "x": 0.62, "y": 0.73 },
+        { "id": "b3_4", "x": 0.38, "y": 0.55 },
+        { "id": "b3_5", "x": 0.62, "y": 0.55 },
+        { "id": "b3_6", "x": 0.38, "y": 0.37 },
+        { "id": "b3_7", "x": 0.62, "y": 0.37 },
+        { "id": "b3_8", "x": 0.28, "y": 0.21 },
+        { "id": "b3_9", "x": 0.72, "y": 0.19 }
+      ],
+      "waves": [
+        {
+          "waveNumber": 1,
+          "title": "Desfile en la hojarasca",
+          "bonusCoins": 30,
+          "spawns": [
+            { "enemyId": "ant", "count": 10, "interval": 0.6, "startDelay": 0.2 }
+          ]
+        },
+        {
+          "waveNumber": 2,
+          "title": "Ráfaga de ardillas",
+          "bonusCoins": 35,
+          "spawns": [
+            { "enemyId": "squirrel", "count": 8, "interval": 0.85, "startDelay": 0.2 },
+            { "enemyId": "seagull", "count": 4, "interval": 1.1, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 3,
+          "title": "Manada glotona",
+          "bonusCoins": 45,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 4, "interval": 1.9, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 7, "interval": 0.8, "startDelay": 2.6 }
+          ]
+        },
+        {
+          "waveNumber": 4,
+          "title": "Cruce del arroyo",
+          "bonusCoins": 55,
+          "spawns": [
+            { "enemyId": "ant", "count": 14, "interval": 0.42, "startDelay": 0.2 },
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.8, "startDelay": 3.0 },
+            { "enemyId": "squirrel", "count": 8, "interval": 0.65, "startDelay": 5.8 }
+          ]
+        },
+        {
+          "waveNumber": 5,
+          "title": "Último tramo del pinar",
+          "bonusCoins": 65,
+          "spawns": [
+            { "enemyId": "hungry_dog", "count": 5, "interval": 1.65, "startDelay": 0.2 },
+            { "enemyId": "squirrel", "count": 10, "interval": 0.6, "startDelay": 3.0 }
+          ]
+        },
+        {
+          "waveNumber": 6,
+          "title": "Jefe excursionista",
+          "bonusCoins": 85,
+          "spawns": [
+            { "enemyId": "ant", "count": 12, "interval": 0.42, "startDelay": 0.2 },
+            { "enemyId": "hungry_tourist", "count": 1, "interval": 1.0, "startDelay": 3.2 },
+            { "enemyId": "hungry_dog", "count": 3, "interval": 1.8, "startDelay": 5.5 },
+            { "enemyId": "squirrel", "count": 8, "interval": 0.7, "startDelay": 7.5 }
+          ]
+        }
+      ]
+    }
+  ]
+}

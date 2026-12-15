@@ -1,0 +1,14 @@
+# Dependencias y compilaciones nativas
+node_modules/
+android/
+ios/
+dist/
+build/
+
+# Archivos temporales y del sistema operativo
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.env
+.env.local

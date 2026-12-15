@@ -1,0 +1,27 @@
+{
+  "_ayuda": "Configuración global de mecánicas de Bocata Defense. Edita estos valores para ajustar dificultad y economía sin tocar código.",
+  "gameTitle": "Bocata Defense",
+  "version": "1.0.0",
+  "logicalCanvas": {
+    "width": 360,
+    "height": 520
+  },
+  "gameplay": {
+    "sellRefundRatio": 0.7,
+    "speedMultipliers": [1, 2],
+    "waveCountdownSeconds": 0,
+    "allowBuildDuringWave": true,
+    "pathHitWidthPx": 26,
+    "slotRadiusPx": 20,
+    "starThresholds": {
+      "threeStarsMinLifeRatio": 0.9,
+      "twoStarsMinLifeRatio": 0.5
+    }
+  },
+  "levelsOrder": [
+    "data/levels/01-playa.json",
+    "data/levels/02-bosque.json",
+    "data/levels/03-parque.json",
+    "data/levels/04-aeropuerto.json"
+  ]
+}

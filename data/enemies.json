@@ -1,0 +1,71 @@
+{
+  "_ayuda": "Definición editable de cada personaje enemigo. speed está en píxeles lógicos por segundo; bocataDamage son los mordiscos que quita al bocata si llega a la meta.",
+  "enemies": [
+    {
+      "id": "ant",
+      "name": "Hormiga Exploradora",
+      "description": "Pequeña, rápida y siempre viene acompañada.",
+      "maxHp": 42,
+      "speed": 64,
+      "reward": 10,
+      "bocataDamage": 1,
+      "radius": 10,
+      "isBoss": false
+    },
+    {
+      "id": "seagull",
+      "name": "Gaviota Ladrona",
+      "description": "Vuela rasante buscando robar un trozo del bocata.",
+      "maxHp": 82,
+      "speed": 58,
+      "reward": 16,
+      "bocataDamage": 1,
+      "radius": 13,
+      "isBoss": false
+    },
+    {
+      "id": "squirrel",
+      "name": "Ardilla Veloz",
+      "description": "Ágil y escurridiza, corre por el camino a toda velocidad.",
+      "maxHp": 68,
+      "speed": 84,
+      "reward": 15,
+      "bocataDamage": 1,
+      "radius": 11,
+      "isBoss": false
+    },
+    {
+      "id": "pigeon",
+      "name": "Paloma Urbana",
+      "description": "Experta en picotear migas en parques y terminales.",
+      "maxHp": 96,
+      "speed": 55,
+      "reward": 17,
+      "bocataDamage": 1,
+      "radius": 12,
+      "isBoss": false
+    },
+    {
+      "id": "hungry_dog",
+      "name": "Perro Glotón",
+      "description": "Resistente y decidido. Si llega, le da un buen mordisco al bocata.",
+      "maxHp": 195,
+      "speed": 42,
+      "reward": 28,
+      "bocataDamage": 2,
+      "radius": 15,
+      "isBoss": false
+    },
+    {
+      "id": "hungry_tourist",
+      "name": "Turista Hambriento",
+      "description": "Jefe de escenario: enorme resistencia y capaz de comerse medio bocata.",
+      "maxHp": 560,
+      "speed": 31,
+      "reward": 75,
+      "bocataDamage": 4,
+      "radius": 19,
+      "isBoss": true
+    }
+  ]
+}
