@@ -95,6 +95,7 @@
             </div>
             <button id="btn-open-settings" class="btn btn-secondary"><span data-ui-icon="settings" data-size="md"></span> Ajustes</button>
             <button id="btn-install-app" class="btn btn-success hidden"><span data-ui-icon="install_app" data-size="md"></span> Instalar App</button>
+            <button id="btn-check-update" class="btn btn-success hidden"><span data-ui-icon="restart" data-size="md"></span> Actualizar app</button>
           </div>
         </section>
 
@@ -174,8 +175,8 @@
             <!-- Tienda de torres -->
             <div id="tower-shop-container">
               <div class="dock-row" style="margin-bottom: 6px">
-                <span id="dock-wave-hint" class="wave-hint">Toca un hueco (+) y elige una torre</span>
-                <button id="btn-start-wave" class="btn btn-success btn-sm"><span data-ui-icon="play" data-size="xs"></span> Oleada 1</button>
+                <span id="dock-wave-hint" class="wave-hint">Toca un hueco (+) y elige torre</span>
+                <button id="btn-start-wave" class="btn btn-success btn-sm btn-wave-action"><span data-ui-icon="play" data-size="xs"></span> Oleada 1</button>
               </div>
               <div id="tower-shop" class="tower-shop"></div>
             </div>
@@ -250,7 +251,9 @@
             <div id="settings-qa-actions" class="hidden" style="display: none; flex-direction: column; gap: 8px">
               <button id="btn-qa-unlock-all" class="btn btn-secondary btn-sm"><span data-ui-icon="unlock" data-size="sm"></span> QA: Desbloquear los 12 días</button>
             </div>
+            <button id="btn-settings-check-update" class="btn btn-secondary btn-sm"><span data-ui-icon="restart" data-size="sm"></span> Buscar actualización</button>
             <button id="btn-reset-progress" class="btn btn-danger btn-sm"><span data-ui-icon="trash" data-size="sm"></span> Reiniciar progreso guardado</button>
+            <p id="settings-version-label" class="muted-text" style="font-size: 11.5px; opacity: 0.8">Versión 1.2.0</p>
             <button id="btn-close-settings" class="btn btn-primary">Cerrar</button>
           </div>
         </div>
@@ -317,6 +320,16 @@
               <div><strong>2.</strong> Elige <strong>«Añadir a pantalla de inicio»</strong> y pulsa <strong>Añadir</strong>.</div>
             </div>
             <button id="btn-close-install-ios" class="btn btn-primary">Entendido</button>
+          </div>
+        </div>
+
+        <!-- Modal: Comprobación e instalación de actualizaciones de la app -->
+        <div id="modal-update" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <h2 class="modal-title-row"><span data-ui-icon="restart" data-size="md"></span> Actualizar app</h2>
+            <p id="update-status-text">Comprobando si hay una versión nueva...</p>
+            <button id="btn-apply-update" class="btn btn-success hidden"><span data-ui-icon="install_app" data-size="md"></span> Instalar actualización</button>
+            <button id="btn-close-update" class="btn btn-primary">Cerrar</button>
           </div>
         </div>
       </div>

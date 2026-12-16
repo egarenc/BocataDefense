@@ -13,13 +13,13 @@
 const STREAMER_COLORS = ['#fb7185', '#fde047', '#38bdf8', '#4ade80', '#f97316', '#c084fc', '#fffbeb'];
 const CRUMB_COLORS = ['#fcd38d', '#e6993e', '#ad5d18', '#4ade80', '#fb7185', '#fde047'];
 
-// Secuencia de 5 mordiscos en coordenadas normalizadas sobre el lienzo del bocata (-0.5..0.5)
+// Secuencia de 5 mordiscos repartidos con calma a lo largo de los 10 segundos de derrota
 const BITE_SEQUENCE = [
-  { time: 0.62, x: 0.34, y: -0.06, r: 0.25, label: '¡ÑAM!' },
-  { time: 1.04, x: -0.32, y: -0.10, r: 0.27, label: '¡CRUNCH!' },
-  { time: 1.46, x: 0.16, y: 0.18, r: 0.29, label: '¡ÑAM!' },
-  { time: 1.88, x: -0.14, y: 0.08, r: 0.33, label: '¡GLUP!' },
-  { time: 2.30, x: 0.0, y: 0.0, r: 0.56, label: '¡ADIOS!' }
+  { time: 1.5, x: 0.34, y: -0.06, r: 0.25, label: '¡ÑAM!' },
+  { time: 3.1, x: -0.32, y: -0.10, r: 0.27, label: '¡CRUNCH!' },
+  { time: 4.7, x: 0.16, y: 0.18, r: 0.29, label: '¡ÑAM!' },
+  { time: 6.3, x: -0.14, y: 0.08, r: 0.33, label: '¡GLUP!' },
+  { time: 7.9, x: 0.0, y: 0.0, r: 0.56, label: '¡ADIÓS!' }
 ];
 
 function clamp(v, lo, hi) {
@@ -64,20 +64,22 @@ export class BocataCinematic {
   }
 
   /**
-   * Permite cerrar anticipadamente una celebración intermedia (o el gran final tras mostrar el mensaje).
+   * Sale inmediatamente de cualquier animación activa cuando el jugador toca la pantalla.
+   * Incluye un breve margen de 0,25 s para evitar cierres accidentales en el mismo instante
+   * en que muere el último enemigo.
    */
-  trySkipIfAllowed() {
+  dismissNow() {
     if (!this.state) return false;
-    if (this.state.mode === 'wave_victory' && !this.state.isFinalVictory && this.state.elapsed > 0.85) {
-      // Acelera suavemente hacia la vuelta a la meta
-      this.state.elapsed = Math.max(this.state.elapsed, this.state.duration - 0.38);
-      return true;
+    if (this.state.elapsed < 0.25) {
+      return true; // Consumimos el toque igualmente sin pulsar botones debajo
     }
-    if (this.state.mode === 'grand_finale' && this.state.elapsed > 3.1) {
-      this.state.elapsed = this.state.duration;
-      return true;
+    const doneCb = !this.state.completed ? this.state.onComplete : null;
+    this.state.completed = true;
+    this.state = null;
+    if (typeof doneCb === 'function') {
+      doneCb();
     }
-    return false;
+    return true;
   }
 
   startWaveVictory({
@@ -113,7 +115,7 @@ export class BocataCinematic {
     this.state = {
       mode: 'wave_victory',
       elapsed: 0,
-      duration: isFinalVictory ? 2.35 : 2.65,
+      duration: 10.0,
       startPos: { x: startPos.x, y: startPos.y },
       targetPos: { x: width * 0.5, y: height * 0.43 },
       width,
@@ -130,7 +132,7 @@ export class BocataCinematic {
   upgradeToFinalVictory({ onComplete = null } = {}) {
     if (this.state && this.state.mode === 'wave_victory') {
       this.state.isFinalVictory = true;
-      this.state.duration = 2.35;
+      this.state.duration = 10.0;
       this.state.onComplete = onComplete;
       return true;
     }
@@ -173,7 +175,7 @@ export class BocataCinematic {
     this.state = {
       mode: 'grand_finale',
       elapsed: 0,
-      duration: 5.5,
+      duration: 10.0,
       startPos: { x: startPos.x, y: startPos.y },
       targetPos: { x: width * 0.5, y: height * 0.38 },
       width,
@@ -193,7 +195,7 @@ export class BocataCinematic {
     this.state = {
       mode: 'defeat_bites',
       elapsed: 0,
-      duration: 3.05,
+      duration: 10.0,
       startPos: { x: startPos.x, y: startPos.y },
       targetPos: { x: width * 0.5, y: height * 0.42 },
       width,
@@ -286,14 +288,14 @@ export class BocataCinematic {
 
       if (s.mode === 'grand_finale') {
         // Sonido suave de papel doblándose en los 3 pliegues principales y destello final al sellar el lazo
-        const foldMarks = [1.35, 1.85, 2.35];
+        const foldMarks = [2.0, 3.2, 4.4];
         while (s.wrapFoldsSounded < foldMarks.length && s.elapsed >= foldMarks[s.wrapFoldsSounded]) {
           s.wrapFoldsSounded += 1;
           if (typeof s.onWrapSound === 'function') {
             s.onWrapSound(s.wrapFoldsSounded);
           }
         }
-        if (!s.sealSounded && s.elapsed >= 2.85) {
+        if (!s.sealSounded && s.elapsed >= 5.5) {
           s.sealSounded = true;
           if (typeof s.onSealSound === 'function') {
             s.onSealSound();
@@ -339,7 +341,7 @@ export class BocataCinematic {
           y: originY - 12,
           text: bite.label,
           life: 0,
-          maxLife: 0.72
+          maxLife: 1.15
         });
       }
 
@@ -520,7 +522,7 @@ export class BocataCinematic {
     // Difuminado progresivo bocado a bocado hasta desaparecer del todo tras el 5.º bocado
     let bocataAlpha = 1;
     if (s.bitesTaken >= 5) {
-      const fadeProgress = clamp((t - BITE_SEQUENCE[4].time) / 0.45, 0, 1);
+      const fadeProgress = clamp((t - BITE_SEQUENCE[4].time) / 1.5, 0, 1);
       bocataAlpha = 1 - fadeProgress;
     } else if (s.bitesTaken >= 3) {
       bocataAlpha = lerp(1, 0.72, (s.bitesTaken - 2) / 3);
@@ -660,12 +662,12 @@ export class BocataCinematic {
     const by = lerp(s.startPos.y, s.targetPos.y, moveProgress) + Math.sin(t * 3.8) * 3.5 * enterT;
     const scale = lerp(1.0, 2.55, clamp(moveProgress, 0, 1.1));
 
-    // Progreso de las 4 fases de envuelto en papel de bocatería/aluminio
-    const paperOpen = easeOutBack(clamp((t - 0.55) / 0.65, 0, 1));
-    const foldLeft = easeInOutCubic(clamp((t - 1.32) / 0.48, 0, 1));
-    const foldRight = easeInOutCubic(clamp((t - 1.80) / 0.48, 0, 1));
-    const foldTopBot = easeInOutCubic(clamp((t - 2.30) / 0.52, 0, 1));
-    const sealPop = easeOutBack(clamp((t - 2.82) / 0.42, 0, 1));
+    // Progreso pausado y cinematográfico de las 4 fases de envuelto en papel (duración total 10 s)
+    const paperOpen = easeOutBack(clamp((t - 0.85) / 0.95, 0, 1));
+    const foldLeft = easeInOutCubic(clamp((t - 2.0) / 0.95, 0, 1));
+    const foldRight = easeInOutCubic(clamp((t - 3.2) / 0.95, 0, 1));
+    const foldTopBot = easeInOutCubic(clamp((t - 4.4) / 0.95, 0, 1));
+    const sealPop = easeOutBack(clamp((t - 5.5) / 0.65, 0, 1));
 
     ctx.save();
 
@@ -949,7 +951,7 @@ export class BocataCinematic {
     ctx.restore();
 
     // 7. Cartel cálido de gran final completado
-    const cardScale = easeOutBack(clamp((t - 2.1) / 0.48, 0, 1));
+    const cardScale = easeOutBack(clamp((t - 4.0) / 0.65, 0, 1));
     if (cardScale > 0.04) {
       ctx.save();
       ctx.translate(s.width * 0.5, s.height * 0.72);

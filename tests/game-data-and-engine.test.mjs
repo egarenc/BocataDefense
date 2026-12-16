@@ -11,6 +11,7 @@ import { GameEngine } from '../src/core/game-engine.js';
 import { DEFAULT_SHARE_MESSAGE, buildShareLinks } from '../src/ui/share-manager.js';
 import { uiIcon } from '../visual/ui-icons.js';
 import { BocataCinematic } from '../visual/renderers/bocata-cinematic.js';
+import { checkForAppUpdate, isNewerVersion } from '../src/core/update-checker.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -281,14 +282,15 @@ test('Animaciones de bocata en primer plano: celebración con serpentinas y derr
     }
   });
   assert.equal(upgraded, true);
+  assert.equal(cinematic.state.duration, 10.0);
 
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 210; i += 1) {
     cinematic.update(0.05);
   }
   assert.equal(victoryDone, true);
   assert.equal(cinematic.isActive(), false);
 
-  // 2. Derrota bocado a bocado (5 mordiscos progresivos con sonidos y cierre)
+  // 2. Derrota bocado a bocado (5 mordiscos progresivos durante 10 s con sonidos y cierre)
   const biteLog = [];
   let defeatDone = false;
   cinematic.startDefeatBites({
@@ -301,15 +303,16 @@ test('Animaciones de bocata en primer plano: celebración con serpentinas y derr
     }
   });
   assert.equal(cinematic.isActive(), true);
+  assert.equal(cinematic.state.duration, 10.0);
 
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < 210; i += 1) {
     cinematic.update(0.05);
   }
   assert.deepEqual(biteLog, [1, 2, 3, 4, 5]);
   assert.equal(defeatDone, true);
   assert.equal(cinematic.isActive(), false);
 
-  // 3. Gran final al completar el último día del último escenario: envuelto en papel + sello + cierre
+  // 3. Gran final al completar el último día del último escenario: envuelto en papel (10 s) + sello + cierre
   const wrapFolds = [];
   let sealFired = false;
   let finaleDone = false;
@@ -327,14 +330,38 @@ test('Animaciones de bocata en primer plano: celebración con serpentinas y derr
   });
   assert.equal(cinematic.isActive(), true);
   assert.equal(cinematic.hidesGoalBocata(), true);
+  assert.equal(cinematic.state.duration, 10.0);
 
-  for (let i = 0; i < 130; i += 1) {
+  for (let i = 0; i < 210; i += 1) {
     cinematic.update(0.05);
   }
   assert.deepEqual(wrapFolds, [1, 2, 3]);
   assert.equal(sealFired, true);
   assert.equal(finaleDone, true);
   assert.equal(cinematic.isActive(), false);
+
+  // 4. Toque en pantalla durante celebración sale de la animación limpiamente
+  let skippedDone = false;
+  cinematic.startWaveVictory({
+    startPos: { x: 180, y: 68 },
+    width: 360,
+    height: 520,
+    waveNumber: 1,
+    bonusCoins: 25,
+    isFinalVictory: false,
+    onComplete: () => {
+      skippedDone = true;
+    }
+  });
+  cinematic.update(0.05);
+  assert.equal(cinematic.dismissNow(), true);
+  assert.equal(cinematic.isActive(), true, 'Antes de 0.25s consume el toque sin saltar por accidente');
+  for (let i = 0; i < 6; i += 1) {
+    cinematic.update(0.05);
+  }
+  assert.equal(cinematic.dismissNow(), true);
+  assert.equal(cinematic.isActive(), false, 'Tras 0.25s el primer toque cierra la celebración');
+  assert.equal(skippedDone, true);
 });
 
 test('Motor de juego: al emitirse wave_cleared la fase ya está lista para habilitar el botón de nueva oleada', async () => {
@@ -368,4 +395,27 @@ test('Motor de juego: al emitirse wave_cleared la fase ya está lista para habil
   engine.qaSkipWave();
   assert.equal(phaseDuringWaveCleared[2].phase, 'victory');
   assert.equal(phaseDuringWaveCleared[2].isFinalWave, true);
+});
+
+test('Comprobador de actualizaciones PWA: detecta nuevas versiones semánticas correctamente', async () => {
+  assert.equal(isNewerVersion('1.2.0', '1.2.1'), true);
+  assert.equal(isNewerVersion('1.2.0', '1.3.0'), true);
+  assert.equal(isNewerVersion('1.2.0', '2.0.0'), true);
+  assert.equal(isNewerVersion('1.2.0', '1.2.0'), false);
+  assert.equal(isNewerVersion('1.2.0', '1.1.9'), false);
+
+  const mockFetchNew = async () => ({
+    ok: true,
+    json: async () => ({ version: '1.3.0' })
+  });
+  const resNew = await checkForAppUpdate('1.2.0', mockFetchNew);
+  assert.equal(resNew.hasUpdate, true);
+  assert.equal(resNew.remoteVersion, '1.3.0');
+
+  const mockFetchSame = async () => ({
+    ok: true,
+    json: async () => ({ version: '1.2.0' })
+  });
+  const resSame = await checkForAppUpdate('1.2.0', mockFetchSame);
+  assert.equal(resSame.hasUpdate, false);
 });

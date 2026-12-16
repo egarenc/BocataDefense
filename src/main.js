@@ -11,6 +11,7 @@
 import { loadGameData } from './core/data-loader.js';
 import { ProgressStorage } from './core/storage.js';
 import { GameEngine } from './core/game-engine.js';
+import { applyAppUpdateReload, checkForAppUpdate } from './core/update-checker.js';
 import { SpriteLoader } from '../visual/renderers/sprite-loader.js';
 import { SceneRenderer } from '../visual/renderers/scene-renderer.js';
 import { EntityRenderer } from '../visual/renderers/entity-renderer.js';
@@ -61,6 +62,7 @@ class BocataDefenseApp {
     this.toastTimer = null;
     this.deferredInstallPrompt = null;
     this.isIosInstallAvailable = false;
+    this.cinematicDismissPending = false;
     this.cacheDom();
     this.setupPwaInstall();
     this.bindEvents();
@@ -85,6 +87,7 @@ class BocataDefenseApp {
       btnOpenShare: document.getElementById('btn-open-share'),
       btnOpenSettings: document.getElementById('btn-open-settings'),
       btnInstallApp: document.getElementById('btn-install-app'),
+      btnCheckUpdate: document.getElementById('btn-check-update'),
 
       // Escenarios
       btnLevelsBack: document.getElementById('btn-levels-back'),
@@ -146,6 +149,8 @@ class BocataDefenseApp {
       settingQaMode: document.getElementById('setting-qa-mode'),
       settingsQaActions: document.getElementById('settings-qa-actions'),
       btnQaUnlockAll: document.getElementById('btn-qa-unlock-all'),
+      btnSettingsCheckUpdate: document.getElementById('btn-settings-check-update'),
+      settingsVersionLabel: document.getElementById('settings-version-label'),
       btnResetProgress: document.getElementById('btn-reset-progress'),
       btnCloseSettings: document.getElementById('btn-close-settings'),
 
@@ -165,12 +170,17 @@ class BocataDefenseApp {
       btnCloseShare: document.getElementById('btn-close-share'),
 
       modalInstallIos: document.getElementById('modal-install-ios'),
-      btnCloseInstallIos: document.getElementById('btn-close-install-ios')
+      btnCloseInstallIos: document.getElementById('btn-close-install-ios'),
+
+      modalUpdate: document.getElementById('modal-update'),
+      updateStatusText: document.getElementById('update-status-text'),
+      btnApplyUpdate: document.getElementById('btn-apply-update'),
+      btnCloseUpdate: document.getElementById('btn-close-update')
     };
 
     this.shareCapture = null;
     this.shareCapturePromise = null;
-    this.canvasViewport = { cssW: 360, cssH: 520, dpr: 1, scale: 1, offsetX: 0, offsetY: 0 };
+    this.canvasViewport = { cssW: 360, cssH: 520, dpr: 1, scaleX: 1, scaleY: 1 };
 
     this.ctx = this.el.canvas.getContext('2d');
   }
@@ -201,6 +211,9 @@ class BocataDefenseApp {
       window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
 
       this.uiState.previewTowerDefId = this.data.towers[0]?.id || null;
+      if (this.el.settingsVersionLabel && this.data?.config?.version) {
+        this.el.settingsVersionLabel.textContent = `Versión ${this.data.config.version}`;
+      }
       hydrateStaticIcons(document);
       this.syncSettingsUi();
       this.renderGuideModal();
@@ -253,6 +266,21 @@ class BocataDefenseApp {
 
     this.el.btnOpenSettings.addEventListener('click', () => this.openSettings());
     this.el.btnInstallApp?.addEventListener('click', () => this.handleInstallAppClick());
+    this.el.btnCheckUpdate?.addEventListener('click', () => this.handleCheckUpdate());
+    this.el.btnSettingsCheckUpdate?.addEventListener('click', () => {
+      this.el.modalSettings.classList.add('hidden');
+      this.handleCheckUpdate();
+    });
+    this.el.btnApplyUpdate?.addEventListener('click', () => {
+      this.sound?.play('ui_click');
+      this.el.updateStatusText.textContent = 'Aplicando nueva versión...';
+      this.el.btnApplyUpdate.disabled = true;
+      applyAppUpdateReload();
+    });
+    this.el.btnCloseUpdate?.addEventListener('click', () => {
+      this.sound?.play('ui_click');
+      this.el.modalUpdate?.classList.add('hidden');
+    });
     this.el.btnCloseInstallIos?.addEventListener('click', () => {
       this.sound?.play('ui_click');
       this.el.modalInstallIos?.classList.add('hidden');
@@ -305,6 +333,34 @@ class BocataDefenseApp {
       this.updateMenuSummary();
       this.showScreen('menu');
     });
+
+    // Bloquea cualquier botón de la pantalla de partida mientras dure una celebración/animación:
+    // el primer toque en cualquier parte solo cierra la animación y el siguiente ya actúa normal.
+    this.el.screenGame.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!this.bocataCinematic?.isActive()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.cinematicDismissPending = true;
+        setTimeout(() => {
+          this.cinematicDismissPending = false;
+        }, 400);
+        this.bocataCinematic.dismissNow();
+      },
+      true
+    );
+    this.el.screenGame.addEventListener(
+      'click',
+      (e) => {
+        if (this.bocataCinematic?.isActive() || this.cinematicDismissPending) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.cinematicDismissPending = false;
+        }
+      },
+      true
+    );
 
     // Controles de partida
     this.el.btnStartWave.addEventListener('click', () => this.handleStartWave());
@@ -430,10 +486,41 @@ class BocataDefenseApp {
   }
 
   updateInstallButtonUi() {
-    if (!this.el.btnInstallApp) return;
     const standalone = this.isRunningStandalone();
-    const canShow = !standalone && (Boolean(this.deferredInstallPrompt) || this.isIosInstallAvailable);
-    this.el.btnInstallApp.classList.toggle('hidden', !canShow);
+    if (this.el.btnInstallApp) {
+      const canShowInstall = !standalone && (Boolean(this.deferredInstallPrompt) || this.isIosInstallAvailable);
+      this.el.btnInstallApp.classList.toggle('hidden', !canShowInstall);
+    }
+    if (this.el.btnCheckUpdate) {
+      // En versión app instalada a pantalla completa mostramos el botón "Actualizar app" bajo Ajustes
+      this.el.btnCheckUpdate.classList.toggle('hidden', !standalone);
+    }
+  }
+
+  async handleCheckUpdate() {
+    this.sound?.play('ui_click');
+    if (!this.el.modalUpdate) return;
+
+    const currentVer = this.data?.config?.version || '1.2.0';
+    this.el.updateStatusText.textContent = 'Comprobando si hay una versión nueva...';
+    this.el.btnApplyUpdate.classList.add('hidden');
+    this.el.btnApplyUpdate.disabled = false;
+    this.el.modalUpdate.classList.remove('hidden');
+
+    try {
+      const res = await checkForAppUpdate(currentVer);
+      if (res.hasUpdate) {
+        this.el.updateStatusText.textContent =
+          res.remoteVersion !== currentVer
+            ? `¡Nueva versión v${res.remoteVersion} disponible! (tienes v${currentVer})`
+            : '¡Hay una actualización lista para instalar!';
+        this.el.btnApplyUpdate.classList.remove('hidden');
+      } else {
+        this.el.updateStatusText.textContent = `¡Ya tienes la última versión (v${currentVer})!`;
+      }
+    } catch {
+      this.el.updateStatusText.textContent = 'No se pudo comprobar ahora. Revisa tu conexión e inténtalo de nuevo.';
+    }
   }
 
   async handleInstallAppClick() {
@@ -774,13 +861,11 @@ class BocataDefenseApp {
     const cssH = Math.max(100, Math.round(wrapper.clientHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Escala uniforme sin deformar el mapa, pegado arriba (ventanal/mar al ras del HUD) y
-    // extendiendo el terreno suavemente hasta la botonera inferior sin ninguna franja negra
-    const scale = Math.min(cssW / logicalW, cssH / logicalH);
-    const offsetX = (cssW - logicalW * scale) * 0.5;
-    const offsetY = 0;
+    // Llena el 100 % de ancho y alto de la pantalla sin bandas laterales ni cortes de mar/terreno
+    const scaleX = cssW / logicalW;
+    const scaleY = cssH / logicalH;
 
-    this.canvasViewport = { cssW, cssH, dpr, scale, offsetX, offsetY };
+    this.canvasViewport = { cssW, cssH, dpr, scaleX, scaleY };
 
     this.el.canvas.style.width = `${cssW}px`;
     this.el.canvas.style.height = `${cssH}px`;
@@ -788,75 +873,16 @@ class BocataDefenseApp {
     this.el.canvas.height = Math.round(cssH * dpr);
   }
 
-  drawSeamlessEdgeBleed() {
-    const vp = this.canvasViewport;
-    if (!vp || !this.engine) return;
-    const sceneTheme = this.data?.themeManifest?.scenes?.[this.engine.level.themeId];
-    const bgPath = this.engine.level.backgroundSpritePath || sceneTheme?.backgroundSpritePath;
-    const bgImg = this.sprites?.get(bgPath);
-
-    const drawX = vp.offsetX;
-    const drawY = vp.offsetY;
-    const drawW = this.engine.width * vp.scale;
-    const drawH = this.engine.height * vp.scale;
-
-    if (bgImg && bgImg.width > 8 && bgImg.height > 8) {
-      // Extiende suavemente los bordes reales del terreno hacia cada margen libre (cero franjas negras)
-      if (drawY > 0.5) {
-        this.ctx.drawImage(bgImg, 0, 0, bgImg.width, 6, 0, 0, vp.cssW, drawY + 2);
-      }
-      if (drawY + drawH < vp.cssH - 0.5) {
-        this.ctx.drawImage(
-          bgImg,
-          0,
-          bgImg.height - 6,
-          bgImg.width,
-          6,
-          0,
-          drawY + drawH - 2,
-          vp.cssW,
-          vp.cssH - (drawY + drawH) + 3
-        );
-      }
-      if (drawX > 0.5) {
-        this.ctx.drawImage(bgImg, 0, 0, 6, bgImg.height, 0, 0, drawX + 2, vp.cssH);
-      }
-      if (drawX + drawW < vp.cssW - 0.5) {
-        this.ctx.drawImage(
-          bgImg,
-          bgImg.width - 6,
-          0,
-          6,
-          bgImg.height,
-          drawX + drawW - 2,
-          0,
-          vp.cssW - (drawX + drawW) + 3,
-          vp.cssH
-        );
-      }
-    } else {
-      this.ctx.fillStyle = sceneTheme?.groundColor || '#2f1b0d';
-      this.ctx.fillRect(0, 0, vp.cssW, vp.cssH);
-    }
-  }
-
   renderFrame() {
     if (!this.engine) return;
     const vp = this.canvasViewport;
-    this.ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
-    this.ctx.clearRect(0, 0, vp.cssW, vp.cssH);
+    this.ctx.setTransform(vp.dpr * vp.scaleX, 0, 0, vp.dpr * vp.scaleY, 0, 0);
+    this.ctx.clearRect(0, 0, this.engine.width, this.engine.height);
 
-    // Relleno continuo del borde del escenario en pantallas móviles muy altas o panorámicas
-    this.drawSeamlessEdgeBleed();
-
-    this.ctx.save();
-    this.ctx.translate(vp.offsetX, vp.offsetY);
-    this.ctx.scale(vp.scale, vp.scale);
     this.uiState.hideGoalBocata = Boolean(this.bocataCinematic?.hidesGoalBocata());
     this.sceneRenderer.drawScene(this.ctx, this.engine, this.uiState);
     this.entityRenderer.drawEntities(this.ctx, this.engine, this.uiState);
     this.bocataCinematic?.draw(this.ctx);
-    this.ctx.restore();
   }
 
   handleEngineEvent(evt) {
@@ -934,20 +960,14 @@ class BocataDefenseApp {
     if (!this.engine || this.engine.paused) return;
     this.sound?.unlock();
 
-    // Si hay una animación de bocata activa, un toque puede acelerarla sin tocar torres debajo
+    // Si hay una animación de bocata activa, el toque ya se ha gestionado para cerrarla sin tocar torres
     if (this.bocataCinematic?.isActive()) {
-      this.bocataCinematic.trySkipIfAllowed();
       return;
     }
 
     const rect = this.el.canvas.getBoundingClientRect();
-    const vp = this.canvasViewport;
-    const scaleX = rect.width > 0 ? vp.cssW / rect.width : 1;
-    const scaleY = rect.height > 0 ? vp.cssH / rect.height : 1;
-    const canvasCssX = (event.clientX - rect.left) * scaleX;
-    const canvasCssY = (event.clientY - rect.top) * scaleY;
-    const x = (canvasCssX - vp.offsetX) / vp.scale;
-    const y = (canvasCssY - vp.offsetY) / vp.scale;
+    const x = ((event.clientX - rect.left) / rect.width) * this.engine.width;
+    const y = ((event.clientY - rect.top) / rect.height) * this.engine.height;
 
     const hitRadius = (this.data.config.gameplay.slotRadiusPx || 20) + 10;
 
@@ -1090,14 +1110,14 @@ class BocataDefenseApp {
       this.el.btnStartWave.disabled = false;
       this.el.btnStartWave.innerHTML = `${uiIcon('play', 'xs')} Oleada ${nextWave.waveNumber}`;
       this.el.dockWaveHint.textContent = this.uiState.selectedSlotId
-        ? 'Hueco elegido: toca una torre para colocar'
+        ? 'Elige una torre abajo'
         : `Siguiente: ${nextWave.title}`;
     } else if (this.engine.phase === 'wave') {
       this.el.btnStartWave.disabled = true;
-      this.el.btnStartWave.innerHTML = `${uiIcon('bocata', 'sm')} Defiende tu bocata`;
+      this.el.btnStartWave.innerHTML = `${uiIcon('bocata', 'xs')} Defiende tu bocata`;
       this.el.dockWaveHint.textContent = this.uiState.selectedSlotId
-        ? 'Elige una torre para construir en este hueco'
-        : 'Puedes colocar o mejorar torres durante la oleada';
+        ? 'Elige una torre abajo'
+        : 'Coloca o mejora torres';
     } else {
       this.el.btnStartWave.disabled = true;
     }
@@ -1118,7 +1138,7 @@ class BocataDefenseApp {
   }
 
   handleStartWave() {
-    if (!this.engine) return;
+    if (!this.engine || this.bocataCinematic?.isActive()) return;
     this.sound?.unlock();
     const res = this.engine.startNextWave();
     if (!res.ok) {
@@ -1129,7 +1149,7 @@ class BocataDefenseApp {
   }
 
   handleToggleSpeed() {
-    if (!this.engine) return;
+    if (!this.engine || this.bocataCinematic?.isActive()) return;
     const speeds = this.data.config.gameplay.speedMultipliers || [1, 2];
     const currentIdx = speeds.indexOf(this.engine.speedMultiplier);
     const nextSpeed = speeds[(currentIdx + 1) % speeds.length];
@@ -1159,7 +1179,7 @@ class BocataDefenseApp {
   }
 
   openPauseModal() {
-    if (!this.engine) return;
+    if (!this.engine || this.bocataCinematic?.isActive()) return;
     this.engine.setPaused(true);
     this.el.pauseLevelName.textContent = `${this.activeLevel.scenarioName} · ${this.activeLevel.stageTitle}`;
     this.el.modalPause.classList.remove('hidden');
@@ -1250,8 +1270,8 @@ class BocataDefenseApp {
   }
 
   handleDefeat(evt) {
-    this.el.resultTitle.innerHTML = `${uiIcon('heart_broken', 'md')} ¡Se comieron el bocata!`;
-    this.el.resultStars.innerHTML = `<span class="stars-row">${uiIcon('bocata', 'xl')}${uiIcon('heart_broken', 'lg')}</span>`;
+    this.el.resultTitle.textContent = '¡Se comieron el bocata!';
+    this.el.resultStars.innerHTML = `<span class="stars-row">${uiIcon('bocata', 'xl')}</span>`;
     this.el.resultSummary.textContent = `Llegaste hasta la oleada ${evt.waveReached} · Puntuación: ${evt.score}`;
     this.el.resultUnlockBanner.classList.add('hidden');
     this.el.btnResultNext.classList.add('hidden');
