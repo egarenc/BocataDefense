@@ -94,6 +94,7 @@
               <button id="btn-open-share" class="btn btn-secondary"><span data-ui-icon="share" data-size="md"></span> Compartir</button>
             </div>
             <button id="btn-open-settings" class="btn btn-secondary"><span data-ui-icon="settings" data-size="md"></span> Ajustes</button>
+            <button id="btn-install-app" class="btn btn-success hidden"><span data-ui-icon="install_app" data-size="md"></span> Instalar App</button>
           </div>
         </section>
 
@@ -299,6 +300,23 @@
 
             <p id="share-status-note" class="share-status-note"></p>
             <button id="btn-close-share" class="btn btn-secondary btn-sm">Cerrar</button>
+          </div>
+        </div>
+
+        <!-- Modal: Instrucciones breves para instalar en iPhone/iPad (Safari) -->
+        <div id="modal-install-ios" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <h2 class="modal-title-row"><span data-ui-icon="install_app" data-size="md"></span> Instalar App</h2>
+            <p>
+              Para instalar <strong>Bocata Defense</strong> a pantalla completa en iPhone o iPad:
+            </p>
+            <div class="guide-item">
+              <div><strong>1.</strong> Pulsa el botón <strong>Compartir</strong> en la barra inferior de Safari.</div>
+            </div>
+            <div class="guide-item">
+              <div><strong>2.</strong> Elige <strong>«Añadir a pantalla de inicio»</strong> y pulsa <strong>Añadir</strong>.</div>
+            </div>
+            <button id="btn-close-install-ios" class="btn btn-primary">Entendido</button>
           </div>
         </div>
       </div>

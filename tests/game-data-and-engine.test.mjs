@@ -10,6 +10,7 @@ import { ProgressStorage } from '../src/core/storage.js';
 import { GameEngine } from '../src/core/game-engine.js';
 import { DEFAULT_SHARE_MESSAGE, buildShareLinks } from '../src/ui/share-manager.js';
 import { uiIcon } from '../visual/ui-icons.js';
+import { BocataCinematic } from '../visual/renderers/bocata-cinematic.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -255,4 +256,116 @@ test('Iconos SVG UI: cada instancia genera IDs de degradado únicos para no desa
   assert.notEqual(id1, id2, 'Los IDs de degradado no deben colisionar entre instancias');
   assert.ok(first.includes(`url(#${id1})`));
   assert.ok(second.includes(`url(#${id2})`));
+});
+
+test('Animaciones de bocata en primer plano: celebración con serpentinas y derrota bocado a bocado', () => {
+  const cinematic = new BocataCinematic({ bocata: { spritePath: 'visual/assets/sprites/bocata.png' } }, null);
+
+  // 1. Celebración de oleada exitosa -> mejora a victoria final
+  let victoryDone = false;
+  cinematic.startWaveVictory({
+    startPos: { x: 180, y: 68 },
+    width: 360,
+    height: 520,
+    waveNumber: 3,
+    bonusCoins: 40,
+    isFinalVictory: false
+  });
+  assert.equal(cinematic.isActive(), true);
+  assert.equal(cinematic.hidesGoalBocata(), true);
+  assert.ok(cinematic.state.streamers.length >= 30);
+
+  const upgraded = cinematic.upgradeToFinalVictory({
+    onComplete: () => {
+      victoryDone = true;
+    }
+  });
+  assert.equal(upgraded, true);
+
+  for (let i = 0; i < 60; i += 1) {
+    cinematic.update(0.05);
+  }
+  assert.equal(victoryDone, true);
+  assert.equal(cinematic.isActive(), false);
+
+  // 2. Derrota bocado a bocado (5 mordiscos progresivos con sonidos y cierre)
+  const biteLog = [];
+  let defeatDone = false;
+  cinematic.startDefeatBites({
+    startPos: { x: 180, y: 68 },
+    width: 360,
+    height: 520,
+    onBiteSound: (n) => biteLog.push(n),
+    onComplete: () => {
+      defeatDone = true;
+    }
+  });
+  assert.equal(cinematic.isActive(), true);
+
+  for (let i = 0; i < 80; i += 1) {
+    cinematic.update(0.05);
+  }
+  assert.deepEqual(biteLog, [1, 2, 3, 4, 5]);
+  assert.equal(defeatDone, true);
+  assert.equal(cinematic.isActive(), false);
+
+  // 3. Gran final al completar el último día del último escenario: envuelto en papel + sello + cierre
+  const wrapFolds = [];
+  let sealFired = false;
+  let finaleDone = false;
+  cinematic.startGrandFinale({
+    startPos: { x: 180, y: 68 },
+    width: 360,
+    height: 520,
+    onWrapSound: (foldNum) => wrapFolds.push(foldNum),
+    onSealSound: () => {
+      sealFired = true;
+    },
+    onComplete: () => {
+      finaleDone = true;
+    }
+  });
+  assert.equal(cinematic.isActive(), true);
+  assert.equal(cinematic.hidesGoalBocata(), true);
+
+  for (let i = 0; i < 130; i += 1) {
+    cinematic.update(0.05);
+  }
+  assert.deepEqual(wrapFolds, [1, 2, 3]);
+  assert.equal(sealFired, true);
+  assert.equal(finaleDone, true);
+  assert.equal(cinematic.isActive(), false);
+});
+
+test('Motor de juego: al emitirse wave_cleared la fase ya está lista para habilitar el botón de nueva oleada', async () => {
+  const bundle = await loadGameData(readLocalJson);
+  const level = bundle.levels[0]; // Tiene 3 oleadas
+  const phaseDuringWaveCleared = [];
+
+  const engine = new GameEngine({
+    config: bundle.config,
+    towersById: bundle.towersById,
+    enemiesById: bundle.enemiesById,
+    level,
+    onEvent: (evt) => {
+      if (evt.type === 'wave_cleared') {
+        phaseDuringWaveCleared.push({ waveNumber: evt.waveNumber, phase: engine.phase, isFinalWave: evt.isFinalWave });
+      }
+    }
+  });
+
+  // Supera oleada 1 -> fase debe ser 'preparing' YA en el callback de wave_cleared
+  engine.qaSkipWave();
+  assert.equal(phaseDuringWaveCleared.length, 1);
+  assert.equal(phaseDuringWaveCleared[0].phase, 'preparing');
+  assert.equal(phaseDuringWaveCleared[0].isFinalWave, false);
+
+  // Supera oleada 2 -> sigue 'preparing'
+  engine.qaSkipWave();
+  assert.equal(phaseDuringWaveCleared[1].phase, 'preparing');
+
+  // Supera última oleada -> fase ya es 'victory'
+  engine.qaSkipWave();
+  assert.equal(phaseDuringWaveCleared[2].phase, 'victory');
+  assert.equal(phaseDuringWaveCleared[2].isFinalWave, true);
 });

@@ -22,9 +22,7 @@ export function buildShareLinks({ message = DEFAULT_SHARE_MESSAGE, url = '' } = 
     telegram: `https://t.me/share/url?url=${encodeURIComponent(cleanUrl)}&text=${encodeURIComponent(cleanMsg)}`,
     x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(cleanMsg)}${cleanUrl ? `&url=${encodeURIComponent(cleanUrl)}` : ''}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(cleanUrl || 'https://bocatadefense.app')}&quote=${encodeURIComponent(cleanMsg)}`,
-    email: `mailto:?subject=${encodeURIComponent('Bocata Defense - ¡Mira qué juego más divertido!')}&body=${encodeURIComponent(
-      `${fullText}\n\n(Adjunto la captura de la pantalla de inicio del juego)`
-    )}`
+    email: `mailto:?subject=${encodeURIComponent('Bocata Defense - ¡Mira qué juego más divertido!')}&body=${encodeURIComponent(fullText)}`
   };
 }
 

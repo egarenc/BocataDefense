@@ -47,9 +47,11 @@ export class SceneRenderer {
     // Marcador de inicio abajo
     this.drawStartMarker(ctx, pathGeometry.points[0], engine.elapsedTime);
 
-    // Soporte de la meta + Bocata 3D
+    // Soporte de la meta + Bocata 3D (ocultamos el bocata de la meta mientras vuela al primer plano)
     this.drawGoalProp(ctx, level.goalProp, goalPosition, engine.elapsedTime);
-    this.drawBocata(ctx, goalPosition, engine.bocataLives, engine.maxBocataLives, engine.elapsedTime);
+    if (!uiState.hideGoalBocata) {
+      this.drawBocata(ctx, goalPosition, engine.bocataLives, engine.maxBocataLives, engine.elapsedTime);
+    }
 
     // Huecos de torres suaves integrados
     this.drawTowerSlots(ctx, slots, engine, uiState);

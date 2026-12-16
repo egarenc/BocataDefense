@@ -310,7 +310,13 @@ export class EntityRenderer {
     ctx.scale(squash, 2 - squash);
 
     if (customSprite) {
-      const baseScale = enemy.isBoss ? 3.2 : enemy.defId === 'seagull' ? 3.6 : 3.3;
+      const baseScale = enemy.isBoss
+        ? 3.25
+        : enemy.defId === 'seagull'
+          ? 3.55
+          : enemy.defId === 'hungry_dog'
+            ? 3.05
+            : 3.3;
       const size = Math.max(34, enemy.radius * baseScale);
       const movingLeft = Math.cos(enemy.angle) < -0.15;
       const movingRight = Math.cos(enemy.angle) > 0.15;

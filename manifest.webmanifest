@@ -2,6 +2,8 @@
   "name": "Bocata Defense",
   "short_name": "BocataDef",
   "description": "Protege tu bocata de los enemigos hambrientos en 4 escenarios.",
+  "id": "./",
+  "scope": "./",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

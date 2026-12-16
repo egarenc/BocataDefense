@@ -176,7 +176,7 @@
       "bodyColor": "#e11d48",
       "bodyDark": "#881337",
       "accentColor": "#fde047",
-      "spritePath": "visual/assets/sprites/enemy_hungry_tourist.svg",
+      "spritePath": "visual/assets/sprites/enemy_hungry_tourist.png",
       "defaultFacing": "right"
     }
   },

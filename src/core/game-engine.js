@@ -574,13 +574,18 @@ export class GameEngine {
     this.coins += bonus;
     this.score += bonus * 15;
 
+    const isFinalWave = this.currentWaveIndex + 1 >= this.totalWaves;
+    // Actualizamos la fase ANTES de emitir 'wave_cleared' para que el botón de siguiente oleada
+    // se habilite de inmediato sin depender de que el jugador pulse una torre o hueco.
+    this.phase = isFinalWave ? 'victory' : 'preparing';
+
     this.emit('wave_cleared', {
       waveNumber: completedWave.waveNumber,
-      bonusCoins: bonus
+      bonusCoins: bonus,
+      isFinalWave
     });
 
-    if (this.currentWaveIndex + 1 >= this.totalWaves) {
-      this.phase = 'victory';
+    if (isFinalWave) {
       const stars = this.computeStars();
       this.score += this.bocataLives * 100;
       this.emit('victory', {
@@ -591,8 +596,6 @@ export class GameEngine {
         remainingLives: this.bocataLives,
         maxLives: this.maxBocataLives
       });
-    } else {
-      this.phase = 'preparing';
     }
   }
 

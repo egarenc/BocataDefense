@@ -14,6 +14,7 @@ import { GameEngine } from './core/game-engine.js';
 import { SpriteLoader } from '../visual/renderers/sprite-loader.js';
 import { SceneRenderer } from '../visual/renderers/scene-renderer.js';
 import { EntityRenderer } from '../visual/renderers/entity-renderer.js';
+import { BocataCinematic } from '../visual/renderers/bocata-cinematic.js';
 import { SoundManager } from '../audio/sound-manager.js';
 import { initAllTouchScrolls, refreshAllTouchScrolls } from './ui/touch-scroll.js';
 import { hydrateStaticIcons, renderStarsHtml, uiIcon } from '../visual/ui-icons.js';
@@ -41,6 +42,7 @@ class BocataDefenseApp {
     this.sprites = new SpriteLoader();
     this.sceneRenderer = null;
     this.entityRenderer = null;
+    this.bocataCinematic = null;
     this.sound = null;
 
     this.engine = null;
@@ -57,7 +59,10 @@ class BocataDefenseApp {
     };
 
     this.toastTimer = null;
+    this.deferredInstallPrompt = null;
+    this.isIosInstallAvailable = false;
     this.cacheDom();
+    this.setupPwaInstall();
     this.bindEvents();
   }
 
@@ -79,6 +84,7 @@ class BocataDefenseApp {
       btnOpenGuide: document.getElementById('btn-open-guide'),
       btnOpenShare: document.getElementById('btn-open-share'),
       btnOpenSettings: document.getElementById('btn-open-settings'),
+      btnInstallApp: document.getElementById('btn-install-app'),
 
       // Escenarios
       btnLevelsBack: document.getElementById('btn-levels-back'),
@@ -156,10 +162,15 @@ class BocataDefenseApp {
       btnShareX: document.getElementById('btn-share-x'),
       btnShareFacebook: document.getElementById('btn-share-facebook'),
       btnShareEmail: document.getElementById('btn-share-email'),
-      btnCloseShare: document.getElementById('btn-close-share')
+      btnCloseShare: document.getElementById('btn-close-share'),
+
+      modalInstallIos: document.getElementById('modal-install-ios'),
+      btnCloseInstallIos: document.getElementById('btn-close-install-ios')
     };
 
     this.shareCapture = null;
+    this.shareCapturePromise = null;
+    this.canvasViewport = { cssW: 360, cssH: 520, dpr: 1, scale: 1, offsetX: 0, offsetY: 0 };
 
     this.ctx = this.el.canvas.getContext('2d');
   }
@@ -175,13 +186,19 @@ class BocataDefenseApp {
 
       this.sceneRenderer = new SceneRenderer(this.data.themeManifest, this.sprites);
       this.entityRenderer = new EntityRenderer(this.data.themeManifest, this.sprites);
+      this.bocataCinematic = new BocataCinematic(this.data.themeManifest, this.sprites);
 
       const settings = this.storage.getSettings();
       this.sound = new SoundManager({
         enabled: settings.soundEnabled,
-        volume: settings.soundVolume,
+        volume: 1,
         customFiles: this.data.themeManifest?.sounds?.customFiles || {}
       });
+
+      // Desbloquea el audio móvil con el primer gesto en cualquier punto de la pantalla
+      const unlockAudioOnce = () => this.sound?.unlock();
+      window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+      window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
 
       this.uiState.previewTowerDefId = this.data.towers[0]?.id || null;
       hydrateStaticIcons(document);
@@ -189,6 +206,9 @@ class BocataDefenseApp {
       this.renderGuideModal();
       this.updateMenuSummary();
       initAllTouchScrolls(document);
+
+      // Pregenera en segundo plano la captura para compartir sin ningún salto ni demora al abrir el diálogo
+      this.ensureShareCapture();
 
       // Breve transición para que la pantalla de carga sea visible y fluida
       setTimeout(() => {
@@ -232,6 +252,11 @@ class BocataDefenseApp {
     this.el.btnShareEmail.addEventListener('click', () => this.handleShareChannel('email'));
 
     this.el.btnOpenSettings.addEventListener('click', () => this.openSettings());
+    this.el.btnInstallApp?.addEventListener('click', () => this.handleInstallAppClick());
+    this.el.btnCloseInstallIos?.addEventListener('click', () => {
+      this.sound?.play('ui_click');
+      this.el.modalInstallIos?.classList.add('hidden');
+    });
     this.el.btnLevelsSettings.addEventListener('click', () => this.openSettings());
     this.el.btnCloseSettings.addEventListener('click', () => {
       this.sound?.play('ui_click');
@@ -361,6 +386,74 @@ class BocataDefenseApp {
       this.resizeCanvas();
       refreshAllTouchScrolls();
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        this.resizeCanvas();
+      });
+    }
+  }
+
+  isRunningStandalone() {
+    if (typeof window === 'undefined') return false;
+    return (
+      Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator?.standalone === true
+    );
+  }
+
+  setupPwaInstall() {
+    if (typeof window === 'undefined') return;
+
+    // Registra el Service Worker ligero para habilitar la instalación nativa PWA en producción
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/i.test(ua) && !window.MSStream;
+    this.isIosInstallAvailable = isIos && !this.isRunningStandalone();
+
+    // Captura el aviso nativo del navegador (Chrome / Edge / Android) para lanzarlo desde nuestro botón
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      this.deferredInstallPrompt = event;
+      this.updateInstallButtonUi();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this.deferredInstallPrompt = null;
+      this.isIosInstallAvailable = false;
+      this.updateInstallButtonUi();
+    });
+
+    this.updateInstallButtonUi();
+  }
+
+  updateInstallButtonUi() {
+    if (!this.el.btnInstallApp) return;
+    const standalone = this.isRunningStandalone();
+    const canShow = !standalone && (Boolean(this.deferredInstallPrompt) || this.isIosInstallAvailable);
+    this.el.btnInstallApp.classList.toggle('hidden', !canShow);
+  }
+
+  async handleInstallAppClick() {
+    this.sound?.play('ui_click');
+    if (this.deferredInstallPrompt) {
+      const promptEvent = this.deferredInstallPrompt;
+      this.deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
+      } catch {
+        // Ignora cancelación o error de navegador
+      }
+      this.updateInstallButtonUi();
+      return;
+    }
+
+    if (this.isIosInstallAvailable && this.el.modalInstallIos) {
+      this.el.modalInstallIos.classList.remove('hidden');
+    }
   }
 
   showScreen(name) {
@@ -377,20 +470,34 @@ class BocataDefenseApp {
     this.el.modalSettings.classList.remove('hidden');
   }
 
+  ensureShareCapture() {
+    if (this.shareCapture) {
+      return Promise.resolve(this.shareCapture);
+    }
+    if (!this.shareCapturePromise) {
+      this.shareCapturePromise = captureStartScreenPng()
+        .then((res) => {
+          this.shareCapture = res;
+          return res;
+        })
+        .catch(() => null);
+    }
+    return this.shareCapturePromise;
+  }
+
   async openShareModal() {
     this.sound?.play('ui_click');
     if (!this.el.shareMessageInput.value.trim()) {
       this.el.shareMessageInput.value = DEFAULT_SHARE_MESSAGE;
     }
-    this.el.shareStatusNote.textContent = 'Generando captura de la pantalla de inicio...';
-    this.el.modalShare.classList.remove('hidden');
 
-    if (!this.shareCapture) {
-      this.shareCapture = await captureStartScreenPng();
+    // Espera la captura ANTES de mostrar el diálogo para evitar cualquier parpadeo o cambio de altura
+    const capture = await this.ensureShareCapture();
+    if (capture?.dataUrl) {
+      this.el.sharePreviewImg.src = capture.dataUrl;
     }
-
-    this.el.sharePreviewImg.src = this.shareCapture.dataUrl;
     this.el.shareStatusNote.textContent = '';
+    this.el.modalShare.classList.remove('hidden');
   }
 
   getSharePayload() {
@@ -416,17 +523,18 @@ class BocataDefenseApp {
 
   async handleShareChannel(channel) {
     this.sound?.play('ui_click');
-    if (!this.shareCapture) {
-      this.shareCapture = await captureStartScreenPng();
-      this.el.sharePreviewImg.src = this.shareCapture.dataUrl;
+    const capture = await this.ensureShareCapture();
+    if (capture?.dataUrl && !this.el.sharePreviewImg.src) {
+      this.el.sharePreviewImg.src = capture.dataUrl;
     }
 
     const payload = this.getSharePayload();
 
-    // En móvil/Android (Web Share API con archivos), envía texto + captura directamente en un paso
-    if (channel !== 'email' && this.shareCapture?.file && canNativeShareWithFile(this.shareCapture.file)) {
+    // En móvil (Web Share API con archivos), envía texto + captura directo a la app elegida (correo o red social)
+    // sin descargar ni guardar ninguna copia en la galería del dispositivo
+    if (capture?.file && canNativeShareWithFile(capture.file)) {
       try {
-        await shareNativeWithFile({ file: this.shareCapture.file, ...payload });
+        await shareNativeWithFile({ file: capture.file, ...payload });
         this.el.shareStatusNote.textContent = '¡Mensaje y captura compartidos!';
         return;
       } catch (err) {
@@ -438,22 +546,23 @@ class BocataDefenseApp {
     const targetUrl = links[channel];
     if (!targetUrl) return;
 
-    // Copia la captura al portapapeles (para Ctrl+V inmediato) y descarga el PNG para adjuntar
+    // Copia la captura al portapapeles para pegarla en el cuerpo del mensaje/correo (sin guardarla en galería)
     const copiedImg = await this.tryCopyCaptureToClipboard();
-    if (this.shareCapture?.dataUrl) {
-      downloadCapturePng(this.shareCapture.dataUrl, this.shareCapture.filename);
-    }
 
     if (channel === 'email') {
       window.location.href = targetUrl;
       this.el.shareStatusNote.textContent = copiedImg
-        ? 'Correo abierto: captura copiada (Ctrl+V) y descargada para adjuntar.'
-        : 'Correo abierto y captura descargada para adjuntar.';
+        ? 'Correo abierto: captura copiada al portapapeles para pegar en el cuerpo.'
+        : 'Correo abierto con tu mensaje.';
     } else {
+      // En escritorio donde no existe Web Share de archivos, permite adjuntar desde portapapeles o descarga
+      if (!copiedImg && capture?.dataUrl && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+        downloadCapturePng(capture.dataUrl, capture.filename);
+      }
       window.open(targetUrl, '_blank', 'noopener,noreferrer');
       this.el.shareStatusNote.textContent = copiedImg
-        ? 'Red abierta con tu mensaje: captura copiada (Ctrl+V) y descargada para adjuntar.'
-        : 'Red abierta con tu mensaje y captura descargada para adjuntar.';
+        ? 'Red abierta con tu mensaje: captura copiada al portapapeles para pegar.'
+        : 'Red abierta con tu mensaje.';
     }
   }
 
@@ -637,6 +746,9 @@ class BocataDefenseApp {
       this.lastFrameTime = now;
 
       this.engine.update(dt);
+      if (!this.engine.paused) {
+        this.bocataCinematic?.update(dt);
+      }
       this.renderFrame();
       this.rafId = requestAnimationFrame(loop);
     };
@@ -644,6 +756,7 @@ class BocataDefenseApp {
   }
 
   stopGameLoop() {
+    this.bocataCinematic?.cancel();
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -657,27 +770,93 @@ class BocataDefenseApp {
 
     const logicalW = this.engine.width;
     const logicalH = this.engine.height;
-    const availW = Math.max(100, wrapper.clientWidth);
-    const availH = Math.max(100, wrapper.clientHeight);
-
-    const scale = Math.min(availW / logicalW, availH / logicalH);
-    const cssW = Math.floor(logicalW * scale);
-    const cssH = Math.floor(logicalH * scale);
+    const cssW = Math.max(100, Math.round(wrapper.clientWidth));
+    const cssH = Math.max(100, Math.round(wrapper.clientHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Escala uniforme sin deformar el mapa, pegado arriba (ventanal/mar al ras del HUD) y
+    // extendiendo el terreno suavemente hasta la botonera inferior sin ninguna franja negra
+    const scale = Math.min(cssW / logicalW, cssH / logicalH);
+    const offsetX = (cssW - logicalW * scale) * 0.5;
+    const offsetY = 0;
+
+    this.canvasViewport = { cssW, cssH, dpr, scale, offsetX, offsetY };
 
     this.el.canvas.style.width = `${cssW}px`;
     this.el.canvas.style.height = `${cssH}px`;
-    this.el.canvas.width = Math.round(logicalW * dpr);
-    this.el.canvas.height = Math.round(logicalH * dpr);
+    this.el.canvas.width = Math.round(cssW * dpr);
+    this.el.canvas.height = Math.round(cssH * dpr);
+  }
 
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawSeamlessEdgeBleed() {
+    const vp = this.canvasViewport;
+    if (!vp || !this.engine) return;
+    const sceneTheme = this.data?.themeManifest?.scenes?.[this.engine.level.themeId];
+    const bgPath = this.engine.level.backgroundSpritePath || sceneTheme?.backgroundSpritePath;
+    const bgImg = this.sprites?.get(bgPath);
+
+    const drawX = vp.offsetX;
+    const drawY = vp.offsetY;
+    const drawW = this.engine.width * vp.scale;
+    const drawH = this.engine.height * vp.scale;
+
+    if (bgImg && bgImg.width > 8 && bgImg.height > 8) {
+      // Extiende suavemente los bordes reales del terreno hacia cada margen libre (cero franjas negras)
+      if (drawY > 0.5) {
+        this.ctx.drawImage(bgImg, 0, 0, bgImg.width, 6, 0, 0, vp.cssW, drawY + 2);
+      }
+      if (drawY + drawH < vp.cssH - 0.5) {
+        this.ctx.drawImage(
+          bgImg,
+          0,
+          bgImg.height - 6,
+          bgImg.width,
+          6,
+          0,
+          drawY + drawH - 2,
+          vp.cssW,
+          vp.cssH - (drawY + drawH) + 3
+        );
+      }
+      if (drawX > 0.5) {
+        this.ctx.drawImage(bgImg, 0, 0, 6, bgImg.height, 0, 0, drawX + 2, vp.cssH);
+      }
+      if (drawX + drawW < vp.cssW - 0.5) {
+        this.ctx.drawImage(
+          bgImg,
+          bgImg.width - 6,
+          0,
+          6,
+          bgImg.height,
+          drawX + drawW - 2,
+          0,
+          vp.cssW - (drawX + drawW) + 3,
+          vp.cssH
+        );
+      }
+    } else {
+      this.ctx.fillStyle = sceneTheme?.groundColor || '#2f1b0d';
+      this.ctx.fillRect(0, 0, vp.cssW, vp.cssH);
+    }
   }
 
   renderFrame() {
     if (!this.engine) return;
-    this.ctx.clearRect(0, 0, this.engine.width, this.engine.height);
+    const vp = this.canvasViewport;
+    this.ctx.setTransform(vp.dpr, 0, 0, vp.dpr, 0, 0);
+    this.ctx.clearRect(0, 0, vp.cssW, vp.cssH);
+
+    // Relleno continuo del borde del escenario en pantallas móviles muy altas o panorámicas
+    this.drawSeamlessEdgeBleed();
+
+    this.ctx.save();
+    this.ctx.translate(vp.offsetX, vp.offsetY);
+    this.ctx.scale(vp.scale, vp.scale);
+    this.uiState.hideGoalBocata = Boolean(this.bocataCinematic?.hidesGoalBocata());
     this.sceneRenderer.drawScene(this.ctx, this.engine, this.uiState);
     this.entityRenderer.drawEntities(this.ctx, this.engine, this.uiState);
+    this.bocataCinematic?.draw(this.ctx);
+    this.ctx.restore();
   }
 
   handleEngineEvent(evt) {
@@ -717,12 +896,29 @@ class BocataDefenseApp {
         this.showToast(`Oleada ${evt.waveNumber}: ${evt.title}`);
         break;
       case 'wave_cleared':
+        this.sound?.play('wave_cleared');
+        this.uiState.selectedTowerUid = null;
         this.updateHud();
         this.updateDockUi();
-        this.showToast(`¡Oleada ${evt.waveNumber} superada! +${evt.bonusCoins} monedas`);
+        if (this.bocataCinematic && this.engine) {
+          this.bocataCinematic.startWaveVictory({
+            startPos: this.engine.goalPosition,
+            width: this.engine.width,
+            height: this.engine.height,
+            waveNumber: evt.waveNumber,
+            bonusCoins: evt.bonusCoins,
+            isFinalVictory: false
+          });
+        } else {
+          this.showToast(`¡Oleada ${evt.waveNumber} superada! +${evt.bonusCoins} monedas`);
+        }
         break;
       case 'victory':
-        this.sound?.play('victory');
+        if (evt.levelOrder === this.data.levels.length) {
+          this.sound?.play('grand_finale');
+        } else {
+          this.sound?.play('victory');
+        }
         this.handleVictory(evt);
         break;
       case 'defeat':
@@ -738,9 +934,20 @@ class BocataDefenseApp {
     if (!this.engine || this.engine.paused) return;
     this.sound?.unlock();
 
+    // Si hay una animación de bocata activa, un toque puede acelerarla sin tocar torres debajo
+    if (this.bocataCinematic?.isActive()) {
+      this.bocataCinematic.trySkipIfAllowed();
+      return;
+    }
+
     const rect = this.el.canvas.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * this.engine.width;
-    const y = ((event.clientY - rect.top) / rect.height) * this.engine.height;
+    const vp = this.canvasViewport;
+    const scaleX = rect.width > 0 ? vp.cssW / rect.width : 1;
+    const scaleY = rect.height > 0 ? vp.cssH / rect.height : 1;
+    const canvasCssX = (event.clientX - rect.left) * scaleX;
+    const canvasCssY = (event.clientY - rect.top) * scaleY;
+    const x = (canvasCssX - vp.offsetX) / vp.scale;
+    const y = (canvasCssY - vp.offsetY) / vp.scale;
 
     const hitRadius = (this.data.config.gameplay.slotRadiusPx || 20) + 10;
 
@@ -862,6 +1069,10 @@ class BocataDefenseApp {
         }
 
         this.el.btnSellTower.innerHTML = `${uiIcon('sell', 'xs')} Vender (+${sellValue})`;
+        const wrapper = this.el.canvas?.parentElement;
+        if (wrapper && Math.round(wrapper.clientHeight) !== this.canvasViewport.cssH) {
+          this.resizeCanvas();
+        }
         return;
       }
       this.uiState.selectedTowerUid = null;
@@ -872,7 +1083,10 @@ class BocataDefenseApp {
     this.el.towerShopContainer.classList.remove('hidden');
 
     const nextWave = this.engine.getNextWaveInfo();
-    if (this.engine.phase === 'preparing' && nextWave) {
+    const waveReadyToStart = this.engine.phase === 'preparing' && Boolean(nextWave);
+    this.el.btnStartWave.classList.toggle('btn-wave-ready', waveReadyToStart);
+
+    if (waveReadyToStart) {
       this.el.btnStartWave.disabled = false;
       this.el.btnStartWave.innerHTML = `${uiIcon('play', 'xs')} Oleada ${nextWave.waveNumber}`;
       this.el.dockWaveHint.textContent = this.uiState.selectedSlotId
@@ -894,6 +1108,12 @@ class BocataDefenseApp {
       const cost = this.data.towersById[id].levels[0].cost;
       card.classList.toggle('active', id === this.uiState.previewTowerDefId);
       card.classList.toggle('cant-afford', this.engine.coins < cost);
+    }
+
+    // Reajusta el canvas si el dock cambió de altura en algún dispositivo estrecho
+    const wrapper = this.el.canvas?.parentElement;
+    if (wrapper && Math.round(wrapper.clientHeight) !== this.canvasViewport.cssH) {
+      this.resizeCanvas();
     }
   }
 
@@ -990,8 +1210,43 @@ class BocataDefenseApp {
       this.el.btnResultNext.innerHTML = `${uiIcon('play', 'md')} ${nextLabel}`;
     }
     this.el.btnResultNext.classList.toggle('hidden', !hasNext);
-    this.el.modalResult.classList.remove('hidden');
     this.updateMenuSummary();
+
+    const isGameComplete = evt.levelOrder === this.data.levels.length;
+    const revealVictoryModal = () => {
+      if (this.engine?.phase === 'victory') {
+        this.el.modalResult.classList.remove('hidden');
+      }
+    };
+
+    if (this.bocataCinematic && this.engine) {
+      if (isGameComplete) {
+        // Gran final: última oleada del último día del último escenario -> el bocata se envuelve en papel
+        this.bocataCinematic.startGrandFinale({
+          startPos: this.engine.goalPosition,
+          width: this.engine.width,
+          height: this.engine.height,
+          onWrapSound: () => this.sound?.play('paper_wrap'),
+          onSealSound: () => this.sound?.play('tower_upgrade'),
+          onComplete: revealVictoryModal
+        });
+      } else {
+        const upgraded = this.bocataCinematic.upgradeToFinalVictory({ onComplete: revealVictoryModal });
+        if (!upgraded) {
+          this.bocataCinematic.startWaveVictory({
+            startPos: this.engine.goalPosition,
+            width: this.engine.width,
+            height: this.engine.height,
+            waveNumber: this.engine.totalWaves,
+            bonusCoins: 0,
+            isFinalVictory: true,
+            onComplete: revealVictoryModal
+          });
+        }
+      }
+    } else {
+      revealVictoryModal();
+    }
   }
 
   handleDefeat(evt) {
@@ -1000,7 +1255,24 @@ class BocataDefenseApp {
     this.el.resultSummary.textContent = `Llegaste hasta la oleada ${evt.waveReached} · Puntuación: ${evt.score}`;
     this.el.resultUnlockBanner.classList.add('hidden');
     this.el.btnResultNext.classList.add('hidden');
-    this.el.modalResult.classList.remove('hidden');
+
+    const revealDefeatModal = () => {
+      if (this.engine?.phase === 'defeat') {
+        this.el.modalResult.classList.remove('hidden');
+      }
+    };
+
+    if (this.bocataCinematic && this.engine) {
+      this.bocataCinematic.startDefeatBites({
+        startPos: this.engine.goalPosition,
+        width: this.engine.width,
+        height: this.engine.height,
+        onBiteSound: () => this.sound?.play('bocata_bitten'),
+        onComplete: revealDefeatModal
+      });
+    } else {
+      revealDefeatModal();
+    }
   }
 
   showToast(message) {

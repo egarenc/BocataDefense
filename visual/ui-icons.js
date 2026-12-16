@@ -374,6 +374,31 @@ const SVG_ICONS = {
       <circle cx="18" cy="19.5" r="3" fill="#e11d48"/>
     </svg>`,
 
+  install_app: `
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <linearGradient id="gPhoneBody" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="55%" stop-color="#cbd5e1"/>
+          <stop offset="100%" stop-color="#64748b"/>
+        </linearGradient>
+        <linearGradient id="gPhoneScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+        <linearGradient id="gDownArrow" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fffef5"/>
+          <stop offset="50%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
+      <rect x="8.5" y="3.5" width="19" height="29" rx="4.8" fill="url(#gPhoneBody)"/>
+      <rect x="11" y="7" width="14" height="20" rx="2.4" fill="url(#gPhoneScreen)"/>
+      <circle cx="18" cy="29.8" r="1.4" fill="#334155"/>
+      <path d="M18 10.5v8.2M14 15.8l4 4.1 4-4.1" fill="none" stroke="url(#gDownArrow)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="13.5" y="22.5" width="9" height="2.4" rx="1.2" fill="#fef08a"/>
+    </svg>`,
+
   whatsapp: `
     <svg viewBox="0 0 36 36" aria-hidden="true">
       <defs>
