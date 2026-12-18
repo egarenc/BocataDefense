@@ -110,14 +110,14 @@
       ]
     },
     {
-      "id": "crumb_launcher",
-      "name": "Lanzamigas Pro",
-      "shortName": "Migas",
-      "description": "Gran alcance y alto impacto contra enemigos grandes y jefes.",
+      "id": "flash_camera",
+      "name": "Cámara Súper Flash",
+      "shortName": "Flash",
+      "description": "Enfoca a gran distancia y dispara una ráfaga cegadora de luz contra enemigos grandes y jefes.",
       "role": "sniper",
       "attackType": "projectile",
-      "projectileSpeed": 470,
-      "soundEffect": "shoot_crumb",
+      "projectileSpeed": 680,
+      "soundEffect": "shoot_flash",
       "levels": [
         {
           "level": 1,

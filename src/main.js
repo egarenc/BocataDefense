@@ -19,6 +19,7 @@ import { BocataCinematic } from '../visual/renderers/bocata-cinematic.js';
 import { SoundManager } from '../audio/sound-manager.js';
 import { initAllTouchScrolls, refreshAllTouchScrolls } from './ui/touch-scroll.js';
 import { hydrateStaticIcons, renderStarsHtml, uiIcon } from '../visual/ui-icons.js';
+import { buildInspectorStatPills, buildWaveBannerData, getTowerRoleBadge } from './ui/hud-formatters.js';
 import {
   DEFAULT_SHARE_MESSAGE,
   buildShareLinks,
@@ -60,6 +61,8 @@ class BocataDefenseApp {
     };
 
     this.toastTimer = null;
+    this.waveBannerTimer = null;
+    this.lastCoinPopAt = 0;
     this.deferredInstallPrompt = null;
     this.isIosInstallAvailable = false;
     this.cinematicDismissPending = false;
@@ -97,10 +100,12 @@ class BocataDefenseApp {
       // Partida HUD & Canvas
       hudWave: document.getElementById('hud-wave'),
       hudCoins: document.getElementById('hud-coins'),
-      hudLives: document.getElementById('hud-lives'),
       btnSpeed: document.getElementById('btn-speed'),
       btnPause: document.getElementById('btn-pause'),
       canvas: document.getElementById('game-canvas'),
+      waveBanner: document.getElementById('wave-banner'),
+      waveBannerTitle: document.getElementById('wave-banner-title'),
+      waveBannerSub: document.getElementById('wave-banner-sub'),
       gameToast: document.getElementById('game-toast'),
 
       // Dock inferior
@@ -111,7 +116,9 @@ class BocataDefenseApp {
 
       // Inspector de torre
       towerInspector: document.getElementById('tower-inspector'),
+      inspectorSprite: document.getElementById('inspector-sprite'),
       inspectorTitle: document.getElementById('inspector-title'),
+      inspectorStars: document.getElementById('inspector-stars'),
       inspectorStats: document.getElementById('inspector-stats'),
       btnCloseInspector: document.getElementById('btn-close-inspector'),
       btnUpgradeTower: document.getElementById('btn-upgrade-tower'),
@@ -180,7 +187,15 @@ class BocataDefenseApp {
 
     this.shareCapture = null;
     this.shareCapturePromise = null;
-    this.canvasViewport = { cssW: 360, cssH: 520, dpr: 1, scaleX: 1, scaleY: 1 };
+    this.canvasViewport = {
+      cssW: 360,
+      cssH: 520,
+      dpr: 1,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      bounds: { minX: 0, minY: 0, maxX: 360, maxY: 520, width: 360, height: 520 }
+    };
 
     this.ctx = this.el.canvas.getContext('2d');
   }
@@ -501,7 +516,7 @@ class BocataDefenseApp {
     this.sound?.play('ui_click');
     if (!this.el.modalUpdate) return;
 
-    const currentVer = this.data?.config?.version || '1.2.0';
+    const currentVer = this.data?.config?.version || '1.3.0';
     this.el.updateStatusText.textContent = 'Comprobando si hay una versión nueva...';
     this.el.btnApplyUpdate.classList.add('hidden');
     this.el.btnApplyUpdate.disabled = false;
@@ -804,7 +819,7 @@ class BocataDefenseApp {
 
     this.uiState.selectedSlotId = null;
     this.uiState.selectedTowerUid = null;
-    this.uiState.previewTowerDefId = this.data.towers[0]?.id || null;
+    this.uiState.previewTowerDefId = null;
 
     this.engine = new GameEngine({
       config: this.data.config,
@@ -816,6 +831,8 @@ class BocataDefenseApp {
 
     this.el.qaToggleGod.textContent = 'Inmune: OFF';
     this.el.btnSpeed.textContent = 'x1';
+    this.el.btnSpeed.classList.remove('btn-speed-fast');
+    this.hideWaveBanner();
     this.el.modalPause.classList.add('hidden');
     this.el.modalResult.classList.add('hidden');
 
@@ -834,6 +851,7 @@ class BocataDefenseApp {
 
       this.engine.update(dt);
       if (!this.engine.paused) {
+        this.entityRenderer?.updateFlyingCoins(dt);
         this.bocataCinematic?.update(dt);
       }
       this.renderFrame();
@@ -843,6 +861,8 @@ class BocataDefenseApp {
   }
 
   stopGameLoop() {
+    this.hideWaveBanner();
+    this.entityRenderer?.clearFlyingCoins();
     this.bocataCinematic?.cancel();
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
@@ -861,11 +881,32 @@ class BocataDefenseApp {
     const cssH = Math.max(100, Math.round(wrapper.clientHeight));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Llena el 100 % de ancho y alto de la pantalla sin bandas laterales ni cortes de mar/terreno
-    const scaleX = cssW / logicalW;
-    const scaleY = cssH / logicalH;
+    // Escala 1:1 uniforme para que círculos, bases, torres y personajes mantengan su proporción exacta
+    const scale = Math.min(cssW / logicalW, cssH / logicalH);
+    const viewW = cssW / scale;
+    const viewH = cssH / scale;
+    const padX = Math.max(0, (viewW - logicalW) * 0.5);
+    const padY = Math.max(0, viewH - logicalH);
+    // Reparto equilibrado: 34 % arriba (cielo/mar/copa de árboles) y 66 % abajo (entrada del camino)
+    const padTop = padY * 0.34;
+    const padBottom = padY - padTop;
 
-    this.canvasViewport = { cssW, cssH, dpr, scaleX, scaleY };
+    this.canvasViewport = {
+      cssW,
+      cssH,
+      dpr,
+      scale,
+      offsetX: padX * scale,
+      offsetY: padTop * scale,
+      bounds: {
+        minX: -padX,
+        minY: -padTop,
+        maxX: logicalW + padX,
+        maxY: logicalH + padBottom,
+        width: viewW,
+        height: viewH
+      }
+    };
 
     this.el.canvas.style.width = `${cssW}px`;
     this.el.canvas.style.height = `${cssH}px`;
@@ -876,12 +917,19 @@ class BocataDefenseApp {
   renderFrame() {
     if (!this.engine) return;
     const vp = this.canvasViewport;
-    this.ctx.setTransform(vp.dpr * vp.scaleX, 0, 0, vp.dpr * vp.scaleY, 0, 0);
-    this.ctx.clearRect(0, 0, this.engine.width, this.engine.height);
+    const b = vp.bounds;
+    this.ctx.setTransform(vp.dpr * vp.scale, 0, 0, vp.dpr * vp.scale, vp.offsetX * vp.dpr, vp.offsetY * vp.dpr);
+    this.ctx.clearRect(b.minX, b.minY, b.width, b.height);
 
+    this.uiState.viewportBounds = b;
     this.uiState.hideGoalBocata = Boolean(this.bocataCinematic?.hidesGoalBocata());
-    this.sceneRenderer.drawScene(this.ctx, this.engine, this.uiState);
-    this.entityRenderer.drawEntities(this.ctx, this.engine, this.uiState);
+
+    this.sceneRenderer.drawSceneGround(this.ctx, this.engine, this.uiState);
+    this.entityRenderer.drawEntities(this.ctx, this.engine, {
+      ...this.uiState,
+      drawGoalAtDepth: (ctx) => this.sceneRenderer.drawGoalAndBocata(ctx, this.engine, this.uiState)
+    });
+    this.sceneRenderer.drawSceneOverlay(this.ctx, this.engine, this.uiState);
     this.bocataCinematic?.draw(this.ctx);
   }
 
@@ -899,6 +947,17 @@ class BocataDefenseApp {
         break;
       case 'tower_sold':
         this.sound?.play('tower_sell');
+        if (this.entityRenderer && evt.tower && evt.refund > 0) {
+          const target = this.getHudCoinCanvasTarget();
+          this.entityRenderer.spawnFlyingCoins(
+            evt.tower.x,
+            evt.tower.y,
+            target.x,
+            target.y,
+            evt.refund,
+            () => this.pulseHudCoinsChip()
+          );
+        }
         this.updateHud();
         this.updateDockUi();
         break;
@@ -907,6 +966,18 @@ class BocataDefenseApp {
         break;
       case 'enemy_killed':
         this.sound?.play('enemy_killed');
+        if (this.entityRenderer && evt.enemy && evt.reward > 0) {
+          const target = this.getHudCoinCanvasTarget();
+          this.entityRenderer.spawnFlyingCoins(
+            evt.enemy.x,
+            evt.enemy.y,
+            target.x,
+            target.y,
+            evt.reward,
+            () => this.pulseHudCoinsChip(),
+            evt.enemy.defId
+          );
+        }
         this.updateHud();
         this.updateDockUi();
         break;
@@ -919,7 +990,7 @@ class BocataDefenseApp {
         this.sound?.play('wave_start');
         this.updateHud();
         this.updateDockUi();
-        this.showToast(`Oleada ${evt.waveNumber}: ${evt.title}`);
+        this.showWaveBanner(evt.waveNumber, evt.totalWaves, evt.title);
         break;
       case 'wave_cleared':
         this.sound?.play('wave_cleared');
@@ -931,6 +1002,7 @@ class BocataDefenseApp {
             startPos: this.engine.goalPosition,
             width: this.engine.width,
             height: this.engine.height,
+            bounds: this.canvasViewport.bounds,
             waveNumber: evt.waveNumber,
             bonusCoins: evt.bonusCoins,
             isFinalVictory: false
@@ -966,8 +1038,13 @@ class BocataDefenseApp {
     }
 
     const rect = this.el.canvas.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * this.engine.width;
-    const y = ((event.clientY - rect.top) / rect.height) * this.engine.height;
+    const vp = this.canvasViewport;
+    const scaleX = rect.width > 0 ? vp.cssW / rect.width : 1;
+    const scaleY = rect.height > 0 ? vp.cssH / rect.height : 1;
+    const canvasCssX = (event.clientX - rect.left) * scaleX;
+    const canvasCssY = (event.clientY - rect.top) * scaleY;
+    const x = (canvasCssX - vp.offsetX) / vp.scale;
+    const y = (canvasCssY - vp.offsetY) / vp.scale;
 
     const hitRadius = (this.data.config.gameplay.slotRadiusPx || 20) + 10;
 
@@ -982,14 +1059,23 @@ class BocataDefenseApp {
       }
     }
 
-    // 2. ¿Tocó un hueco libre?
+    // 2. ¿Tocó un hueco libre? Construcción directa en 1 toque si hay torre armada
     for (const slot of this.engine.slots) {
       if (!slot.towerId && Math.hypot(slot.x - x, slot.y - y) <= hitRadius) {
         this.uiState.selectedTowerUid = null;
 
-        // Si ya tenía este hueco seleccionado y hay torre elegida en la tienda, la construye con el segundo toque
-        if (this.uiState.selectedSlotId === slot.id && this.uiState.previewTowerDefId) {
-          this.tryPlaceTower(slot.id, this.uiState.previewTowerDefId);
+        if (this.uiState.previewTowerDefId) {
+          const placed = this.tryPlaceTower(slot.id, this.uiState.previewTowerDefId);
+          if (!placed) {
+            // Si aún no alcanzan monedas para la torre elegida, selecciona el hueco y suelta el pincel para elegir otra
+            this.uiState.previewTowerDefId = null;
+            this.uiState.selectedSlotId = slot.id;
+            this.updateDockUi();
+          }
+        } else if (this.uiState.selectedSlotId === slot.id) {
+          this.uiState.selectedSlotId = null;
+          this.sound?.play('ui_click');
+          this.updateDockUi();
         } else {
           this.uiState.selectedSlotId = slot.id;
           this.sound?.play('ui_click');
@@ -999,21 +1085,52 @@ class BocataDefenseApp {
       }
     }
 
-    // 3. Toque en zona vacía: deselecciona
+    // 3. Toque en zona vacía: deselecciona hueco o inspector
     this.uiState.selectedSlotId = null;
     this.uiState.selectedTowerUid = null;
     this.updateDockUi();
+  }
+
+  getHudCoinCanvasTarget() {
+    if (!this.el.canvas || !this.el.hudCoins) {
+      return { x: 140, y: -12 };
+    }
+    const canvasRect = this.el.canvas.getBoundingClientRect();
+    const coinRect = this.el.hudCoins.getBoundingClientRect();
+    const vp = this.canvasViewport;
+    if (canvasRect.width <= 0 || vp.scale <= 0) {
+      return { x: 140, y: -12 };
+    }
+    const scaleX = vp.cssW / canvasRect.width;
+    const targetCssX = (coinRect.left + coinRect.width * 0.25 - canvasRect.left) * scaleX;
+    const targetX = (targetCssX - vp.offsetX) / vp.scale;
+    const b = vp.bounds;
+    const targetY = (b ? b.minY : -vp.offsetY / vp.scale) + 4;
+    return { x: targetX, y: targetY };
+  }
+
+  pulseHudCoinsChip() {
+    const chip = this.el.hudCoins;
+    if (!chip) return;
+    const now = performance.now();
+    if (now - this.lastCoinPopAt < 110) return;
+    this.lastCoinPopAt = now;
+    chip.classList.remove('coin-pop');
+    requestAnimationFrame(() => {
+      chip.classList.add('coin-pop');
+    });
   }
 
   tryPlaceTower(slotId, towerDefId) {
     const res = this.engine.placeTower(slotId, towerDefId);
     if (!res.ok) {
       this.showToast(res.reason);
-      return;
+      return false;
     }
     this.uiState.selectedSlotId = null;
     this.updateHud();
     this.updateDockUi();
+    return true;
   }
 
   renderTowerShop() {
@@ -1027,11 +1144,14 @@ class BocataDefenseApp {
       btn.type = 'button';
       btn.className = 'tower-card';
       btn.dataset.towerId = towerDef.id;
+      const roleLabel = getTowerRoleBadge(towerDef.role);
+      const roleHtml = roleLabel ? `<span class="t-role t-role--${towerDef.role}">${roleLabel}</span>` : '';
       const iconHtml = visual.spritePath
         ? `<img class="t-sprite" src="./${visual.spritePath}" alt="${towerDef.name}" />`
         : uiIcon('upgrade', 'lg');
 
       btn.innerHTML = `
+        ${roleHtml}
         ${iconHtml}
         <span class="t-name">${towerDef.shortName || towerDef.name}</span>
         <span class="t-cost">${uiIcon('coin', 'xs')}${cost}</span>
@@ -1039,15 +1159,22 @@ class BocataDefenseApp {
 
       btn.addEventListener('click', () => {
         this.sound?.unlock();
-        this.uiState.previewTowerDefId = towerDef.id;
 
         if (this.uiState.selectedSlotId) {
           this.tryPlaceTower(this.uiState.selectedSlotId, towerDef.id);
-        } else {
-          this.sound?.play('ui_click');
-          this.showToast(`${towerDef.name}: toca un hueco (+) para colocarla`);
-          this.updateDockUi();
+          return;
         }
+
+        // Sin hueco seleccionado: arma o desarma la torre para colocar en 1 toque sobre cualquier (+)
+        if (this.uiState.previewTowerDefId === towerDef.id) {
+          this.uiState.previewTowerDefId = null;
+          this.sound?.play('ui_click');
+        } else {
+          this.uiState.previewTowerDefId = towerDef.id;
+          this.sound?.play('ui_click');
+          this.showToast(`${towerDef.name} lista: toca cualquier (+)`);
+        }
+        this.updateDockUi();
       });
 
       this.el.towerShop.appendChild(btn);
@@ -1057,9 +1184,11 @@ class BocataDefenseApp {
   updateHud() {
     if (!this.engine) return;
     const displayWave = Math.max(1, this.engine.currentWaveIndex + 1);
+
     this.el.hudWave.textContent = `Oleada ${displayWave}/${this.engine.totalWaves}`;
+    this.el.hudWave.classList.toggle('wave--active', this.engine.phase === 'wave');
     this.el.hudCoins.innerHTML = `${uiIcon('coin', 'sm')} ${this.engine.coins}`;
-    this.el.hudLives.innerHTML = `${uiIcon('bocata', 'sm')} ${this.engine.bocataLives}`;
+    this.el.btnSpeed.classList.toggle('btn-speed-fast', this.engine.speedMultiplier > 1);
   }
 
   updateDockUi() {
@@ -1070,25 +1199,41 @@ class BocataDefenseApp {
       const tower = this.engine.getTowerById(this.uiState.selectedTowerUid);
       if (tower) {
         const def = this.data.towersById[tower.defId];
+        const visual = this.data.themeManifest.towers[tower.defId] || {};
         const stats = this.engine.getTowerCurrentStats(tower);
         const nextStats = this.engine.getTowerNextStats(tower);
         const sellValue = this.engine.getTowerSellValue(tower);
+        const pills = buildInspectorStatPills(stats, nextStats);
 
         this.el.towerInspector.classList.remove('hidden');
         this.el.towerShopContainer.classList.add('hidden');
 
-        this.el.inspectorTitle.textContent = `${def.name} · Nv.${tower.levelIndex + 1}`;
-        this.el.inspectorStats.textContent = `Daño ${stats.damage} · Rango ${stats.range} · Cadencia ${stats.fireRate}/s`;
+        if (this.el.inspectorSprite && visual.spritePath) {
+          this.el.inspectorSprite.src = `./${visual.spritePath}`;
+          this.el.inspectorSprite.alt = def.name;
+        }
+        this.el.inspectorTitle.textContent = def.name;
+        if (this.el.inspectorStars) {
+          this.el.inspectorStars.innerHTML = renderStarsHtml(tower.levelIndex + 1, 3, 'xs');
+        }
+        this.el.inspectorStats.innerHTML = pills
+          .map(
+            (p) =>
+              `<span class="stat-pill"><span class="stat-pill-label">${p.label}</span> ${p.value}${
+                p.delta ? ` <span class="stat-pill-delta">${p.delta}</span>` : ''
+              }</span>`
+          )
+          .join('');
 
         if (nextStats) {
           this.el.btnUpgradeTower.disabled = this.engine.coins < nextStats.cost;
-          this.el.btnUpgradeTower.innerHTML = `${uiIcon('upgrade', 'xs')} Mejorar (${uiIcon('coin', 'xs')}${nextStats.cost})`;
+          this.el.btnUpgradeTower.innerHTML = `${uiIcon('upgrade', 'xs')} Mejorar <span class="btn-cost-badge">${uiIcon('coin', 'xs')}${nextStats.cost}</span>`;
         } else {
           this.el.btnUpgradeTower.disabled = true;
-          this.el.btnUpgradeTower.innerHTML = `${uiIcon('star_full', 'xs')} Nivel Máximo`;
+          this.el.btnUpgradeTower.innerHTML = `${uiIcon('star_full', 'xs')} Nv. Máximo`;
         }
 
-        this.el.btnSellTower.innerHTML = `${uiIcon('sell', 'xs')} Vender (+${sellValue})`;
+        this.el.btnSellTower.innerHTML = `${uiIcon('sell', 'xs')} Vender <span class="btn-cost-badge">+${sellValue}</span>`;
         const wrapper = this.el.canvas?.parentElement;
         if (wrapper && Math.round(wrapper.clientHeight) !== this.canvasViewport.cssH) {
           this.resizeCanvas();
@@ -1104,6 +1249,9 @@ class BocataDefenseApp {
 
     const nextWave = this.engine.getNextWaveInfo();
     const waveReadyToStart = this.engine.phase === 'preparing' && Boolean(nextWave);
+    const activeBrush = this.uiState.previewTowerDefId
+      ? this.data.towersById[this.uiState.previewTowerDefId]
+      : null;
     this.el.btnStartWave.classList.toggle('btn-wave-ready', waveReadyToStart);
 
     if (waveReadyToStart) {
@@ -1111,13 +1259,17 @@ class BocataDefenseApp {
       this.el.btnStartWave.innerHTML = `${uiIcon('play', 'xs')} Oleada ${nextWave.waveNumber}`;
       this.el.dockWaveHint.textContent = this.uiState.selectedSlotId
         ? 'Elige una torre abajo'
-        : `Siguiente: ${nextWave.title}`;
+        : activeBrush
+          ? `Toca (+) para ${activeBrush.shortName || activeBrush.name}`
+          : `Siguiente: ${nextWave.title}`;
     } else if (this.engine.phase === 'wave') {
       this.el.btnStartWave.disabled = true;
       this.el.btnStartWave.innerHTML = `${uiIcon('bocata', 'xs')} Defiende tu bocata`;
       this.el.dockWaveHint.textContent = this.uiState.selectedSlotId
         ? 'Elige una torre abajo'
-        : 'Coloca o mejora torres';
+        : activeBrush
+          ? `Toca (+) para ${activeBrush.shortName || activeBrush.name}`
+          : 'Elige torre o toca (+)';
     } else {
       this.el.btnStartWave.disabled = true;
     }
@@ -1155,6 +1307,7 @@ class BocataDefenseApp {
     const nextSpeed = speeds[(currentIdx + 1) % speeds.length];
     this.engine.setSpeedMultiplier(nextSpeed);
     this.el.btnSpeed.textContent = `x${nextSpeed}`;
+    this.updateHud();
     this.sound?.play('ui_click');
   }
 
@@ -1246,6 +1399,7 @@ class BocataDefenseApp {
           startPos: this.engine.goalPosition,
           width: this.engine.width,
           height: this.engine.height,
+          bounds: this.canvasViewport.bounds,
           onWrapSound: () => this.sound?.play('paper_wrap'),
           onSealSound: () => this.sound?.play('tower_upgrade'),
           onComplete: revealVictoryModal
@@ -1257,6 +1411,7 @@ class BocataDefenseApp {
             startPos: this.engine.goalPosition,
             width: this.engine.width,
             height: this.engine.height,
+            bounds: this.canvasViewport.bounds,
             waveNumber: this.engine.totalWaves,
             bonusCoins: 0,
             isFinalVictory: true,
@@ -1287,11 +1442,44 @@ class BocataDefenseApp {
         startPos: this.engine.goalPosition,
         width: this.engine.width,
         height: this.engine.height,
+        bounds: this.canvasViewport.bounds,
         onBiteSound: () => this.sound?.play('bocata_bitten'),
         onComplete: revealDefeatModal
       });
     } else {
       revealDefeatModal();
+    }
+  }
+
+  showWaveBanner(waveNumber, totalWaves, title) {
+    if (!this.el.waveBanner) return;
+    const data = buildWaveBannerData(waveNumber, totalWaves, title);
+    this.el.waveBannerTitle.textContent = data.heading;
+    this.el.waveBannerSub.textContent = data.subtitle;
+    this.el.waveBanner.classList.toggle('wave-banner--final', data.isFinalWave);
+    this.el.waveBanner.classList.remove('hidden', 'visible');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.el.waveBanner.classList.add('visible');
+      });
+    });
+
+    if (this.waveBannerTimer) {
+      clearTimeout(this.waveBannerTimer);
+    }
+    this.waveBannerTimer = setTimeout(() => {
+      this.el.waveBanner.classList.remove('visible');
+    }, 1850);
+  }
+
+  hideWaveBanner() {
+    if (this.waveBannerTimer) {
+      clearTimeout(this.waveBannerTimer);
+      this.waveBannerTimer = null;
+    }
+    if (this.el.waveBanner) {
+      this.el.waveBanner.classList.remove('visible', 'wave-banner--final');
+      this.el.waveBanner.classList.add('hidden');
     }
   }
 

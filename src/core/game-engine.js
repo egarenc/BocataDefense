@@ -138,7 +138,8 @@ export class GameEngine {
       totalInvested: level1Stats.cost,
       cooldown: 0,
       angle: -Math.PI / 2,
-      recoil: 0
+      recoil: 0,
+      spawnAnim: 1
     };
 
     slot.towerId = uid;
@@ -185,6 +186,7 @@ export class GameEngine {
     this.coins -= nextStats.cost;
     tower.levelIndex += 1;
     tower.totalInvested += nextStats.cost;
+    tower.spawnAnim = 1;
     this.addEffect('ring', tower.x, tower.y, { color: '#38bdf8', maxRadius: 34, duration: 0.4 });
     this.emit('tower_upgraded', { tower, level: tower.levelIndex + 1 });
 
@@ -280,6 +282,14 @@ export class GameEngine {
     this.elapsedTime += clampedDt;
 
     this.updateEffects(clampedDt);
+    for (const tower of this.towers) {
+      if (tower.recoil > 0) {
+        tower.recoil = Math.max(0, tower.recoil - clampedDt * 6);
+      }
+      if (tower.spawnAnim > 0) {
+        tower.spawnAnim = Math.max(0, tower.spawnAnim - clampedDt * 4.5);
+      }
+    }
 
     if (this.phase !== 'wave') {
       return;
@@ -360,7 +370,7 @@ export class GameEngine {
 
       const currentSpeed = enemy.baseSpeed * enemy.slowFactor;
       enemy.distance += currentSpeed * dt;
-      enemy.wobblePhase += dt * (enemy.isBoss ? 5 : 9);
+      enemy.wobblePhase += dt * (enemy.isBoss ? 5 : 9) * (0.45 + 0.55 * enemy.slowFactor);
 
       const sample = samplePathAtDistance(this.pathGeometry, enemy.distance);
       enemy.x = sample.x;
@@ -455,12 +465,19 @@ export class GameEngine {
 
   fireTower(tower, stats, target) {
     const def = this.towersById[tower.defId];
+    const startX = tower.x + Math.cos(tower.angle) * 14;
+    const startY = tower.y + Math.sin(tower.angle) * 14;
+    const initialDist = Math.hypot(target.x - startX, target.y - startY);
+    const arcPeak = def.attackType === 'splash' ? Math.min(18, Math.max(8, initialDist * 0.12)) : 0;
+
     const projectile = {
       uid: `proj_${this.nextUid++}`,
       towerDefId: def.id,
       attackType: def.attackType,
-      x: tower.x + Math.cos(tower.angle) * 14,
-      y: tower.y + Math.sin(tower.angle) * 14,
+      startX,
+      startY,
+      x: startX,
+      y: startY,
       targetUid: target.uid,
       targetX: target.x,
       targetY: target.y,
@@ -468,7 +485,11 @@ export class GameEngine {
       damage: stats.damage,
       splashRadius: stats.splashRadius || 0,
       slowFactor: stats.slowFactor || null,
-      slowDuration: stats.slowDuration || 0
+      slowDuration: stats.slowDuration || 0,
+      arcPeak,
+      traveled: 0,
+      flightProgress: 0,
+      z: 0
     };
 
     this.projectiles.push(projectile);
@@ -490,21 +511,31 @@ export class GameEngine {
       const step = proj.speed * dt;
 
       if (dist <= step + 6) {
+        proj.flightProgress = 1;
+        proj.z = 0;
         this.resolveProjectileImpact(proj, liveTarget);
         this.projectiles.splice(i, 1);
       } else {
         proj.x += (dx / dist) * step;
         proj.y += (dy / dist) * step;
+        proj.traveled += step;
+        const remaining = Math.max(0, dist - step);
+        const denom = proj.traveled + remaining;
+        const progress = denom > 0 ? Math.min(1, proj.traveled / denom) : 1;
+        proj.flightProgress = progress;
+        proj.z = proj.arcPeak > 0 ? 4 * proj.arcPeak * progress * (1 - progress) : 0;
       }
     }
   }
 
   resolveProjectileImpact(proj, directTarget) {
     if (proj.splashRadius > 0) {
-      this.addEffect('ring', proj.targetX, proj.targetY, {
+      this.addEffect('impact', proj.targetX, proj.targetY, {
+        towerDefId: proj.towerDefId,
+        enemyDefId: directTarget ? directTarget.defId : null,
         color: '#4ade80',
         maxRadius: proj.splashRadius,
-        duration: 0.32
+        duration: 0.4
       });
 
       for (const enemy of this.enemies) {
@@ -520,6 +551,12 @@ export class GameEngine {
     }
 
     if (directTarget && directTarget.alive) {
+      this.addEffect('impact', directTarget.x, directTarget.y, {
+        towerDefId: proj.towerDefId,
+        enemyDefId: directTarget.defId,
+        maxRadius: proj.towerDefId === 'flash_camera' ? 30 : 20,
+        duration: proj.towerDefId === 'flash_camera' ? 0.34 : 0.3
+      });
       this.damageEnemy(directTarget, proj.damage, proj.slowFactor, proj.slowDuration);
     }
   }
@@ -537,6 +574,7 @@ export class GameEngine {
       enemy.slowTimer = Math.max(enemy.slowTimer, slowDuration);
       this.addEffect('ring', enemy.x, enemy.y, {
         color: '#7dd3fc',
+        enemyDefId: enemy.defId,
         maxRadius: enemy.radius + 10,
         duration: 0.25
       });
@@ -551,11 +589,14 @@ export class GameEngine {
 
       this.addEffect('burst', enemy.x, enemy.y, {
         color: enemy.isBoss ? '#f59e0b' : '#fef08a',
+        enemyDefId: enemy.defId,
         maxRadius: enemy.radius + 14,
-        duration: 0.35
+        duration: 0.36,
+        isBoss: enemy.isBoss
       });
-      this.addEffect('float_text', enemy.x, enemy.y - 8, {
+      this.addEffect('float_text', enemy.x, enemy.y - 12, {
         text: `+${enemy.reward}`,
+        enemyDefId: enemy.defId,
         color: '#fde047',
         duration: 0.65
       });
@@ -624,7 +665,10 @@ export class GameEngine {
       duration: options.duration || 0.35,
       color: options.color || '#ffffff',
       maxRadius: options.maxRadius || 24,
-      text: options.text || ''
+      text: options.text || '',
+      towerDefId: options.towerDefId || null,
+      enemyDefId: options.enemyDefId || null,
+      isBoss: Boolean(options.isBoss)
     });
   }
 

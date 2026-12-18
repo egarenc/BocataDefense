@@ -23,7 +23,27 @@ export class SceneRenderer {
   }
 
   drawScene(ctx, engine, uiState = {}) {
-    const { width, height, level, pathGeometry, goalPosition, slots } = engine;
+    this.drawSceneGround(ctx, engine, uiState);
+    this.drawGoalAndBocata(ctx, engine, uiState);
+    this.drawSceneOverlay(ctx, engine, uiState);
+  }
+
+  getViewportBounds(engine, uiState = {}) {
+    return (
+      uiState.viewportBounds || {
+        minX: 0,
+        minY: 0,
+        maxX: engine.width,
+        maxY: engine.height,
+        width: engine.width,
+        height: engine.height
+      }
+    );
+  }
+
+  drawSceneGround(ctx, engine, uiState = {}) {
+    const { width, height, level, pathGeometry, slots } = engine;
+    const bounds = this.getViewportBounds(engine, uiState);
     const sceneTheme = this.theme.scenes[level.themeId] || this.theme.scenes.beach;
     const bgPath = level.backgroundSpritePath || sceneTheme.backgroundSpritePath;
     const bgSprite = this.sprites.get(bgPath);
@@ -31,53 +51,116 @@ export class SceneRenderer {
     ctx.save();
 
     if (bgSprite) {
-      const cachedComposed = this.getOrBuildSpriteBackdrop(level, bgSprite, pathGeometry, sceneTheme, width, height);
-      ctx.drawImage(cachedComposed, 0, 0, width, height);
+      const cachedComposed = this.getOrBuildSpriteBackdrop(level, bgSprite, pathGeometry, sceneTheme, width, height, bounds);
+      ctx.drawImage(cachedComposed, bounds.minX, bounds.minY, bounds.width, bounds.height);
     } else {
-      const cachedBackdrop = this.getOrBuildBackdrop(level, pathGeometry, sceneTheme, width, height);
-      ctx.drawImage(cachedBackdrop, 0, 0, width, height);
+      const cachedBackdrop = this.getOrBuildBackdrop(level, pathGeometry, sceneTheme, width, height, bounds);
+      ctx.drawImage(cachedBackdrop, bounds.minX, bounds.minY, bounds.width, bounds.height);
     }
 
     // Elementos dinámicos / animados propios de cada uno de los 4 escenarios
-    this.drawDynamicSceneDetails(ctx, level.themeId, sceneTheme, width, height, engine.elapsedTime);
+    this.drawDynamicSceneDetails(ctx, level.themeId, sceneTheme, width, height, engine.elapsedTime, bounds);
 
     // Motas suaves guiando la dirección del camino hacia el bocata
     this.drawPathFlowMotes(ctx, pathGeometry, sceneTheme, engine.elapsedTime);
 
-    // Marcador de inicio abajo
-    this.drawStartMarker(ctx, pathGeometry.points[0], engine.elapsedTime);
-
-    // Soporte de la meta + Bocata 3D (ocultamos el bocata de la meta mientras vuela al primer plano)
-    this.drawGoalProp(ctx, level.goalProp, goalPosition, engine.elapsedTime);
-    if (!uiState.hideGoalBocata) {
-      this.drawBocata(ctx, goalPosition, engine.bocataLives, engine.maxBocataLives, engine.elapsedTime);
-    }
-
     // Huecos de torres suaves integrados
     this.drawTowerSlots(ctx, slots, engine, uiState);
-
-    // Luz atmosférica cálida cinematográfica
-    this.drawAtmosphericLighting(ctx, level.themeId, width, height, engine.elapsedTime);
-
-    if (uiState.showQaOverlay) {
-      this.drawQaOverlay(ctx, engine);
-    }
 
     ctx.restore();
   }
 
-  getOrBuildSpriteBackdrop(level, bgSprite, pathGeometry, sceneTheme, width, height) {
-    const key = `sprite_${level.id}_${width}x${height}`;
+  drawGoalAndBocata(ctx, engine, uiState = {}) {
+    const { level, goalPosition } = engine;
+    ctx.save();
+    this.drawGoalProp(ctx, level.goalProp, goalPosition, engine.elapsedTime);
+    if (!uiState.hideGoalBocata) {
+      this.drawBocata(ctx, goalPosition, engine.bocataLives, engine.maxBocataLives, engine.elapsedTime);
+    }
+    ctx.restore();
+  }
+
+  drawSceneOverlay(ctx, engine, uiState = {}) {
+    const { width, height, level } = engine;
+    const bounds = this.getViewportBounds(engine, uiState);
+    ctx.save();
+    this.drawAtmosphericLighting(ctx, level.themeId, width, height, engine.elapsedTime, bounds);
+    if (uiState.showQaOverlay) {
+      this.drawQaOverlay(ctx, engine);
+    }
+    ctx.restore();
+  }
+
+  paintMirroredBgMargins(ctx, bgSprite, width, height, bounds) {
+    const padTop = Math.max(0, -bounds.minY);
+    const padBot = Math.max(0, bounds.maxY - height);
+    const padLeft = Math.max(0, -bounds.minX);
+    const padRight = Math.max(0, bounds.maxX - width);
+
+    const sw = bgSprite.width;
+    const sh = bgSprite.height;
+
+    if (padTop > 0.5) {
+      const stripH = Math.min(height * 0.45, Math.max(48, padTop + 12));
+      const srcH = Math.max(8, Math.round((stripH / height) * sh));
+      ctx.save();
+      ctx.translate(0, 0);
+      ctx.scale(1, -1);
+      ctx.drawImage(bgSprite, 0, 0, sw, srcH, 0, 0, width, stripH);
+      ctx.restore();
+    }
+
+    if (padBot > 0.5) {
+      const stripH = Math.min(height * 0.45, Math.max(48, padBot + 12));
+      const srcH = Math.max(8, Math.round((stripH / height) * sh));
+      ctx.save();
+      ctx.translate(0, height);
+      ctx.scale(1, -1);
+      ctx.drawImage(bgSprite, 0, sh - srcH, sw, srcH, 0, -stripH, width, stripH);
+      ctx.restore();
+    }
+
+    if (padLeft > 0.5) {
+      const stripW = Math.min(width * 0.45, Math.max(40, padLeft + 10));
+      const srcW = Math.max(8, Math.round((stripW / width) * sw));
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.drawImage(bgSprite, 0, 0, srcW, sh, 0, 0, stripW, height);
+      ctx.restore();
+    }
+
+    if (padRight > 0.5) {
+      const stripW = Math.min(width * 0.45, Math.max(40, padRight + 10));
+      const srcW = Math.max(8, Math.round((stripW / width) * sw));
+      ctx.save();
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(bgSprite, sw - srcW, 0, srcW, sh, -stripW, 0, stripW, height);
+      ctx.restore();
+    }
+  }
+
+  getOrBuildSpriteBackdrop(level, bgSprite, pathGeometry, sceneTheme, width, height, bounds) {
+    const bx = Math.round(bounds.minX);
+    const by = Math.round(bounds.minY);
+    const bw = Math.max(width, Math.ceil(bounds.width));
+    const bh = Math.max(height, Math.ceil(bounds.height));
+    const key = `sprite_${level.id}_${bx}_${by}_${bw}x${bh}`;
     if (this.backdropCache.has(key)) {
       return this.backdropCache.get(key);
     }
 
     const scale = 2;
     const offscreen = document.createElement('canvas');
-    offscreen.width = width * scale;
-    offscreen.height = height * scale;
+    offscreen.width = bw * scale;
+    offscreen.height = bh * scale;
     const octx = offscreen.getContext('2d');
-    octx.setTransform(scale, 0, 0, scale, 0, 0);
+    octx.setTransform(scale, 0, 0, scale, -bounds.minX * scale, -bounds.minY * scale);
+
+    // Relleno base seguro + extensión especular del terreno limpio en los márgenes de pantalla 1:1
+    octx.fillStyle = sceneTheme.groundColor || '#2f1b0d';
+    octx.fillRect(bounds.minX - 2, bounds.minY - 2, bw + 4, bh + 4);
+    this.paintMirroredBgMargins(octx, bgSprite, width, height, bounds);
 
     // Pinta la textura 3D con relieve y normales en alta resolución
     octx.drawImage(bgSprite, 0, 0, width, height);
@@ -98,30 +181,37 @@ export class SceneRenderer {
       this.paintAirportForegroundProps(octx, width, height);
     }
 
+    if (this.backdropCache.size > 16) {
+      this.backdropCache.clear();
+    }
     this.backdropCache.set(key, offscreen);
     return offscreen;
   }
 
-  getOrBuildBackdrop(level, pathGeometry, sceneTheme, width, height) {
-    const key = `${level.id}_${width}x${height}`;
+  getOrBuildBackdrop(level, pathGeometry, sceneTheme, width, height, bounds) {
+    const bx = Math.round(bounds.minX);
+    const by = Math.round(bounds.minY);
+    const bw = Math.max(width, Math.ceil(bounds.width));
+    const bh = Math.max(height, Math.ceil(bounds.height));
+    const key = `${level.id}_${bx}_${by}_${bw}x${bh}`;
     if (this.backdropCache.has(key)) {
       return this.backdropCache.get(key);
     }
 
     const scale = 2; // Renderizamos la caché al doble de resolución para máxima nitidez en móvil Retina
     const offscreen = document.createElement('canvas');
-    offscreen.width = width * scale;
-    offscreen.height = height * scale;
+    offscreen.width = bw * scale;
+    offscreen.height = bh * scale;
     const octx = offscreen.getContext('2d');
-    octx.setTransform(scale, 0, 0, scale, 0, 0);
+    octx.setTransform(scale, 0, 0, scale, -bounds.minX * scale, -bounds.minY * scale);
 
     // Fondo base pictórico
-    const baseGrad = octx.createLinearGradient(0, 0, width * 0.45, height);
+    const baseGrad = octx.createLinearGradient(0, bounds.minY, width * 0.45, bounds.maxY);
     baseGrad.addColorStop(0, sceneTheme.groundLight || sceneTheme.groundColor);
     baseGrad.addColorStop(0.52, sceneTheme.groundColor);
     baseGrad.addColorStop(1, sceneTheme.groundDeep || sceneTheme.groundColor);
     octx.fillStyle = baseGrad;
-    octx.fillRect(0, 0, width, height);
+    octx.fillRect(bounds.minX - 2, bounds.minY - 2, bw + 4, bh + 4);
 
     if (level.themeId === 'beach') {
       this.paintBeachStatic(octx, sceneTheme, width, height);
@@ -147,6 +237,9 @@ export class SceneRenderer {
       this.paintAirportForegroundProps(octx, width, height);
     }
 
+    if (this.backdropCache.size > 16) {
+      this.backdropCache.clear();
+    }
     this.backdropCache.set(key, offscreen);
     return offscreen;
   }
@@ -713,12 +806,16 @@ export class SceneRenderer {
   // ELEMENTOS VIVOS ANIMADOS POR ESCENARIO (60 FPS)
   // =========================================================================
 
-  drawDynamicSceneDetails(ctx, themeId, palette, width, height, time) {
+  drawDynamicSceneDetails(ctx, themeId, palette, width, height, time, bounds = null) {
+    const b = bounds || { minX: 0, minY: 0, maxX: width, maxY: height, width, height };
     if (themeId === 'beach') {
-      // 1. Mar tropical 3D estilo Moana: agua cristalina con cáusticas + doble ola de espuma orgánica
+      // 1. Mar tropical 3D estilo Moana: extendido limpiamente hasta la esquina visible en móvil 1:1
       const oceanDeep = this.getPropSprite('ocean_deep');
       const oceanWave = this.getPropSprite('ocean_wave');
       const swell = Math.sin(time * 1.15);
+      const originX = b.minX - 8;
+      const originY = b.minY - 8;
+      const spanOffset = Math.max(-b.minX, -b.minY);
 
       // Brillo húmedo sutil sobre la arena mojada al retirarse la ola
       const wetGloss = 0.14 + Math.max(0, -swell) * 0.12;
@@ -727,24 +824,24 @@ export class SceneRenderer {
       sheenG.addColorStop(0.68, `rgba(255, 248, 220, ${wetGloss})`);
       sheenG.addColorStop(1, 'rgba(255, 248, 220, 0)');
       ctx.fillStyle = sheenG;
-      ctx.fillRect(0, 0, 195, 195);
+      ctx.fillRect(b.minX, b.minY, 200 - b.minX, 200 - b.minY);
 
       if (oceanDeep) {
-        const baseSz = 170 + swell * 7.5;
+        const baseSz = 170 + spanOffset + swell * 7.5;
         ctx.save();
         ctx.globalAlpha = 0.96;
-        ctx.drawImage(oceanDeep, -8, -8, baseSz, baseSz);
+        ctx.drawImage(oceanDeep, originX, originY, baseSz, baseSz);
         ctx.restore();
       } else {
-        const waterGrad = ctx.createLinearGradient(0, 0, 122, 122);
+        const waterGrad = ctx.createLinearGradient(originX, originY, 122, 122);
         waterGrad.addColorStop(0, palette.waterDeep);
         waterGrad.addColorStop(0.55, palette.waterMid);
         waterGrad.addColorStop(1, palette.waterLight);
         ctx.fillStyle = waterGrad;
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(122 + swell * 6, 0);
-        ctx.bezierCurveTo(92, 46, 50, 86, 0, 118 + swell * 5);
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(122 + swell * 6, originY);
+        ctx.bezierCurveTo(92, 46, 50, 86, originX, 118 + swell * 5);
         ctx.closePath();
         ctx.fill();
       }
@@ -753,7 +850,6 @@ export class SceneRenderer {
       if (oceanWave) {
         for (let w = 0; w < 2; w += 1) {
           const cycle = (time * 0.24 + w * 0.5) % 1;
-          // Curva suave de avance hasta la orilla y ligera retirada al disolverse
           const reach = cycle < 0.65
             ? Math.sin((cycle / 0.65) * Math.PI * 0.5)
             : 1 - ((cycle - 0.65) / 0.35) * 0.16;
@@ -762,10 +858,10 @@ export class SceneRenderer {
             : cycle > 0.62
               ? Math.max(0, 1 - (cycle - 0.62) / 0.38)
               : 1;
-          const waveSz = 148 + reach * 34;
+          const waveSz = 148 + spanOffset + reach * 34;
           ctx.save();
           ctx.globalAlpha = waveAlpha * (w === 0 ? 0.92 : 0.78);
-          ctx.drawImage(oceanWave, -10 + w * 2, -10 - w * 2, waveSz, waveSz);
+          ctx.drawImage(oceanWave, originX - 2 + w * 2, originY - 2 - w * 2, waveSz, waveSz);
           ctx.restore();
         }
       }
@@ -788,10 +884,11 @@ export class SceneRenderer {
         ctx.fill();
       }
 
-      // 2. Palmeras tropicales meciéndose suavemente con la brisa marina
+      // 2. Palmeras tropicales meciéndose suavemente en las esquinas inferiores
       const breeze = Math.sin(time * 1.4) * 0.08;
-      this.drawSwayingPalm(ctx, 16, height - 18, -0.45, 0.95, breeze);
-      this.drawSwayingPalm(ctx, width - 14, height - 22, -2.55, 0.85, -breeze * 0.9);
+      const palmYOffset = Math.min(28, Math.max(0, (b.maxY - height) * 0.55));
+      this.drawSwayingPalm(ctx, b.minX + 16, height - 18 + palmYOffset, -0.45, 0.95, breeze);
+      this.drawSwayingPalm(ctx, b.maxX - 14, height - 22 + palmYOffset, -2.55, 0.85, -breeze * 0.9);
 
       // 3. Cangrejito rojo 3D simpático con ojitos y pinzas caminando de lado cerca de la orilla
       const crabX = 30 + Math.sin(time * 0.9) * 14;
@@ -942,14 +1039,15 @@ export class SceneRenderer {
         ctx.fill();
       }
     } else if (themeId === 'airport') {
-      // Ventanal panorámico vivo con torre de control, pista, nubes y avión 3D detallado
+      // Ventanal panorámico vivo extendido hasta el borde superior en móvil 1:1
       const winH = 54;
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, winH);
+      const winTop = b.minY - 2;
+      const skyGrad = ctx.createLinearGradient(0, winTop, 0, winH);
       skyGrad.addColorStop(0, '#1d4ed8');
-      skyGrad.addColorStop(0.52, palette.windowSkyTop);
+      skyGrad.addColorStop(0.55, palette.windowSkyTop);
       skyGrad.addColorStop(1, '#fef9c3');
       ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, width, winH);
+      ctx.fillRect(b.minX - 2, winTop, b.width + 4, winH - winTop);
 
       // Sol cálido difuso
       const sunG = ctx.createRadialGradient(width - 54, 18, 2, width - 54, 18, 30);
@@ -1011,9 +1109,9 @@ export class SceneRenderer {
       tarmacGrad.addColorStop(0, '#64748b');
       tarmacGrad.addColorStop(1, '#475569');
       ctx.fillStyle = tarmacGrad;
-      ctx.fillRect(0, winH - 12, width, 12);
+      ctx.fillRect(b.minX - 2, winH - 12, b.width + 4, 12);
       ctx.fillStyle = 'rgba(248, 250, 252, 0.5)';
-      for (let rx = 8; rx < width; rx += 26) {
+      for (let rx = Math.floor(b.minX / 26) * 26 + 8; rx < b.maxX; rx += 26) {
         ctx.fillRect(rx, winH - 7.5, 13, 1.6);
       }
       for (let i = 0; i < 7; i += 1) {
@@ -1055,12 +1153,12 @@ export class SceneRenderer {
       }
       ctx.restore();
 
-      // Reflejo diagonal suave sobre el cristal + marcos metálicos suaves
+      // Reflejo diagonal suave sobre el cristal + marcos metálicos extendidos de borde a borde
       const glassShine = ((time * 16) % (width + 120)) - 60;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
       ctx.beginPath();
-      ctx.moveTo(glassShine, 0);
-      ctx.lineTo(glassShine + 26, 0);
+      ctx.moveTo(glassShine, winTop);
+      ctx.lineTo(glassShine + 26, winTop);
       ctx.lineTo(glassShine + 8, winH);
       ctx.lineTo(glassShine - 18, winH);
       ctx.closePath();
@@ -1071,10 +1169,10 @@ export class SceneRenderer {
       frameGrad.addColorStop(0.5, '#f8fafc');
       frameGrad.addColorStop(1, '#64748b');
       ctx.fillStyle = frameGrad;
-      ctx.fillRect(0, winH - 4, width, 8);
+      ctx.fillRect(b.minX - 2, winH - 4, b.width + 4, 8);
       for (let x = 90; x < width; x += 90) {
         ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
-        ctx.fillRect(x - 2.5, 0, 5, winH);
+        ctx.fillRect(x - 2.5, winTop, 5, winH - winTop);
       }
     }
   }
@@ -1151,35 +1249,6 @@ export class SceneRenderer {
     }
   }
 
-  drawStartMarker(ctx, startPoint, time) {
-    if (!startPoint) return;
-    const floatY = Math.sin(time * 3.4) * 2.5;
-
-    ctx.save();
-    ctx.translate(startPoint.x, startPoint.y - 6 + floatY);
-
-    this.fillSoftShadow(ctx, 0, 7, 23, 8, 0.25);
-    const pillG = ctx.createLinearGradient(0, -10, 0, 8);
-    pillG.addColorStop(0, '#fb923c');
-    pillG.addColorStop(1, '#c2410c');
-    ctx.fillStyle = pillG;
-    ctx.beginPath();
-    ctx.roundRect(-24, -9.5, 48, 18, 9);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255,255,255,0.34)';
-    ctx.beginPath();
-    ctx.roundRect(-18, -7.5, 36, 5, 3);
-    ctx.fill();
-
-    ctx.fillStyle = '#fffbeb';
-    ctx.font = '700 8.5px Fredoka, "Trebuchet MS", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('▲ INICIO', 0, 0.5);
-    ctx.restore();
-  }
-
   // ===== Soportes 3D realistas-toon de la meta =====
 
   drawGoalProp(ctx, goalProp, pos, time) {
@@ -1224,10 +1293,23 @@ export class SceneRenderer {
   drawBocata(ctx, pos, lives, maxLives, time) {
     const b = this.theme.bocata;
     const customSprite = this.sprites.get(b.spritePath);
-    const pulse = 1 + Math.sin(time * 3) * 0.028;
+    const isDanger = lives <= Math.max(2, Math.floor((maxLives || 10) * 0.3));
+    const pulse = 1 + Math.sin(time * (isDanger ? 5.2 : 3)) * (isDanger ? 0.042 : 0.028);
 
     ctx.save();
     ctx.translate(pos.x, pos.y - 3);
+
+    if (isDanger) {
+      const alertAlpha = 0.22 + 0.16 * (0.5 + 0.5 * Math.sin(time * 5.2));
+      const alertHalo = ctx.createRadialGradient(0, 0, 12, 0, 0, 44);
+      alertHalo.addColorStop(0, `rgba(248, 113, 113, ${alertAlpha.toFixed(2)})`);
+      alertHalo.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = alertHalo;
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.scale(pulse, pulse);
 
     if (customSprite) {
@@ -1272,52 +1354,106 @@ export class SceneRenderer {
   drawTowerSlots(ctx, slots, engine, uiState) {
     const slotRadius = engine.config.gameplay.slotRadiusPx || 20;
     const selectedSlotId = uiState.selectedSlotId || null;
-    const pulse = 0.5 + Math.sin(engine.elapsedTime * 3.2) * 0.5;
+    const hasBrush = Boolean(uiState.previewTowerDefId);
+    const time = engine.elapsedTime || 0;
+    const pulse = 0.5 + Math.sin(time * 3.2) * 0.5;
 
     for (const slot of slots) {
       if (slot.towerId) continue;
 
       const isSelected = slot.id === selectedSlotId;
+      const active = isSelected || hasBrush;
+      const ringRx = slotRadius * (isSelected ? 0.88 : hasBrush ? 0.82 : 0.76);
+      const orbitRot = time * (isSelected ? 1.55 : hasBrush ? 1.05 : 0.42) + slot.normX * 3.1;
+      const floatY = -1 + Math.sin(time * 2.8 + slot.normX * 4 + slot.normY * 2) * (active ? 1.6 : 1.0);
+
       ctx.save();
       ctx.translate(slot.x, slot.y);
 
+      // Halo sutil integrado directamente en el terreno (sin peana sólida que tape arena/césped/suelo)
+      const groundAura = ctx.createRadialGradient(0, 1, 2, 0, 1, slotRadius * (active ? 1.35 : 0.98));
       if (isSelected) {
-        const halo = ctx.createRadialGradient(0, 0, slotRadius * 0.4, 0, 0, slotRadius * 1.45);
-        halo.addColorStop(0, 'rgba(254, 240, 138, 0.68)');
-        halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(0, 0, slotRadius * 1.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      this.fillSoftShadow(ctx, 0, 3, slotRadius * 0.9, slotRadius * 0.72, 0.2);
-      const padG = ctx.createRadialGradient(-4, -5, 2, 0, 0, slotRadius - 2);
-      if (isSelected) {
-        padG.addColorStop(0, '#fef3c7');
-        padG.addColorStop(0.6, '#f59e0b');
-        padG.addColorStop(1, '#b45309');
+        groundAura.addColorStop(0, 'rgba(254, 240, 138, 0.48)');
+        groundAura.addColorStop(0.55, 'rgba(251, 191, 36, 0.22)');
+        groundAura.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      } else if (hasBrush) {
+        groundAura.addColorStop(0, `rgba(254, 240, 138, ${(0.28 + pulse * 0.16).toFixed(2)})`);
+        groundAura.addColorStop(0.6, 'rgba(245, 158, 11, 0.1)');
+        groundAura.addColorStop(1, 'rgba(245, 158, 11, 0)');
       } else {
-        padG.addColorStop(0, 'rgba(255, 247, 232, 0.68)');
-        padG.addColorStop(0.7, 'rgba(180, 128, 72, 0.55)');
-        padG.addColorStop(1, 'rgba(116, 74, 34, 0.48)');
+        groundAura.addColorStop(0, 'rgba(255, 250, 235, 0.24)');
+        groundAura.addColorStop(0.65, 'rgba(120, 68, 22, 0.12)');
+        groundAura.addColorStop(1, 'rgba(120, 68, 22, 0)');
       }
-      ctx.fillStyle = padG;
+      ctx.fillStyle = groundAura;
       ctx.beginPath();
-      ctx.arc(0, 0, slotRadius - 3, 0, Math.PI * 2);
+      ctx.ellipse(0, 1, slotRadius * (active ? 1.35 : 0.98), slotRadius * (active ? 0.96 : 0.68), 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = isSelected ? '#fffbeb' : `rgba(255, 252, 240, ${0.72 + pulse * 0.24})`;
+      // Anillo segmentado luminoso en perspectiva 3/4 sobre el suelo
+      ctx.save();
+      ctx.translate(0, 1.5);
+      ctx.scale(1, 0.68);
+      ctx.rotate(orbitRot);
+
+      const arcCount = 4;
+      const span = 0.96;
+      const step = (Math.PI * 2) / arcCount;
+
+      // Sombra suave bajo los trazos para contrastar también sobre arena blanca o baldosa clara
+      ctx.strokeStyle = isSelected ? 'rgba(120, 53, 15, 0.42)' : 'rgba(62, 32, 10, 0.28)';
+      ctx.lineWidth = active ? 3.1 : 2.3;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < arcCount; i += 1) {
+        const a0 = i * step;
+        ctx.beginPath();
+        ctx.arc(0, 1.8, ringRx, a0, a0 + span);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = isSelected
+        ? '#fef08a'
+        : hasBrush
+          ? `rgba(254, 240, 138, ${(0.78 + pulse * 0.22).toFixed(2)})`
+          : `rgba(255, 252, 242, ${(0.58 + pulse * 0.22).toFixed(2)})`;
+      ctx.lineWidth = active ? 2.4 : 1.85;
+      for (let i = 0; i < arcCount; i += 1) {
+        const a0 = i * step;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringRx, a0, a0 + span);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Signo (+) flotante y translúcido en el centro sin base maciza debajo
+      ctx.save();
+      ctx.translate(0, floatY);
+
+      const plusArm = active ? 5.6 : 4.7;
+      const plusThick = active ? 3.1 : 2.6;
+      ctx.fillStyle = isSelected ? 'rgba(120, 53, 15, 0.48)' : 'rgba(62, 32, 10, 0.34)';
       ctx.beginPath();
-      ctx.roundRect(-6, -1.8, 12, 3.6, 2);
-      ctx.roundRect(-1.8, -6, 3.6, 12, 2);
+      ctx.roundRect(-plusArm, -plusThick * 0.5 + 1.2, plusArm * 2, plusThick, plusThick * 0.5);
+      ctx.roundRect(-plusThick * 0.5, -plusArm + 1.2, plusThick, plusArm * 2, plusThick * 0.5);
       ctx.fill();
+
+      ctx.fillStyle = isSelected
+        ? '#fffbeb'
+        : hasBrush
+          ? '#fef08a'
+          : `rgba(255, 253, 244, ${(0.78 + pulse * 0.2).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.roundRect(-plusArm, -plusThick * 0.5, plusArm * 2, plusThick, plusThick * 0.5);
+      ctx.roundRect(-plusThick * 0.5, -plusArm, plusThick, plusArm * 2, plusThick * 0.5);
+      ctx.fill();
+      ctx.restore();
 
       ctx.restore();
     }
   }
 
-  drawAtmosphericLighting(ctx, themeId, width, height, time) {
+  drawAtmosphericLighting(ctx, themeId, width, height, time, bounds = null) {
+    const b = bounds || { minX: 0, minY: 0, width, height };
     const sunColor =
       themeId === 'airport'
         ? 'rgba(255, 255, 255, 0.1)'
@@ -1332,12 +1468,12 @@ export class SceneRenderer {
       10,
       width * 0.18 + sway,
       height * 0.08,
-      width * 0.88
+      width * 0.92
     );
     sunGlow.addColorStop(0, sunColor);
     sunGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = sunGlow;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(b.minX - 2, b.minY - 2, b.width + 4, b.height + 4);
   }
 
   drawQaOverlay(ctx, engine) {

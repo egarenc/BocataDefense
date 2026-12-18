@@ -4,7 +4,7 @@
  * - Salida normalizada al 100 % con bus maestro + compresor suave (DynamicsCompressorNode)
  *   para que el volumen sea potente, limpio y responda exactamente al volumen físico del dispositivo.
  * - Efectos de sonido cartoon multicapa (marimba de madera, chorro de agua, ráfaga de viento,
- *   aerosol, tapón lanzamigas, mordisco crujiente, fanfarrias y trombón cómico).
+ *   aerosol, disparo de cámara flash, mordisco crujiente, fanfarrias y trombón cómico).
  * - Si se añaden archivos propios en theme-manifest.json (sounds.customFiles), se usan automáticamente.
  */
 
@@ -138,8 +138,9 @@ export class SoundManager {
       case 'shoot_spray':
         this.sfxAerosolSpray();
         break;
+      case 'shoot_flash':
       case 'shoot_crumb':
-        this.sfxCrumbPop();
+        this.sfxCameraFlash();
         break;
       case 'enemy_killed':
         this.sfxEnemyPop();
@@ -314,11 +315,12 @@ export class SoundManager {
     this.playNoise(0.11, 0.24, 0.01, { filterType: 'bandpass', startFreq: 1900, endFreq: 1300, q: 2.6 });
   }
 
-  sfxCrumbPop() {
-    // "Pop!" hueco de corcho/mortero + toque crujiente de miga
-    this.playTone(250, 85, 0.11, 'sine', 0.56, 0, { attack: 0.004 });
-    this.playTone(460, 190, 0.075, 'triangle', 0.32, 0, { attack: 0.003 });
-    this.playNoise(0.055, 0.28, 0.01, { filterType: 'bandpass', startFreq: 1400, endFreq: 700, q: 1.8 });
+  sfxCameraFlash() {
+    // "¡Clic-zzz-flash!" obturador nítido + destello eléctrico luminoso de cámara
+    this.playNoise(0.032, 0.42, 0, { filterType: 'bandpass', startFreq: 2600, endFreq: 1200, q: 2.2, attack: 0.002 });
+    this.playTone(980, 1760, 0.085, 'sine', 0.34, 0.015, { attack: 0.003 });
+    this.playTone(1560, 620, 0.11, 'triangle', 0.28, 0.025, { attack: 0.004 });
+    this.playNoise(0.08, 0.24, 0.02, { filterType: 'highpass', startFreq: 3400, endFreq: 5200, q: 1.2 });
   }
 
   sfxEnemyPop() {

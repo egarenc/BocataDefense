@@ -86,17 +86,19 @@ export class BocataCinematic {
     startPos,
     width,
     height,
+    bounds = null,
     waveNumber = 1,
     bonusCoins = 0,
     isFinalVictory = false,
     onComplete = null
   }) {
+    const viewBounds = bounds || { minX: 0, minY: 0, maxX: width, maxY: height, width, height };
     const streamers = [];
     for (let i = 0; i < 44; i += 1) {
       const fromTop = i < 30;
       streamers.push({
-        x: fromTop ? Math.random() * width : width * 0.5 + (Math.random() - 0.5) * 90,
-        y: fromTop ? -18 - Math.random() * 140 : height * 0.42 + (Math.random() - 0.5) * 40,
+        x: fromTop ? viewBounds.minX + Math.random() * viewBounds.width : width * 0.5 + (Math.random() - 0.5) * 90,
+        y: fromTop ? viewBounds.minY - 18 - Math.random() * 140 : height * 0.42 + (Math.random() - 0.5) * 40,
         vx: fromTop ? (Math.random() - 0.5) * 32 : (Math.random() - 0.5) * 180,
         vy: fromTop ? 82 + Math.random() * 95 : -90 - Math.random() * 130,
         gravity: fromTop ? 16 : 210,
@@ -120,6 +122,7 @@ export class BocataCinematic {
       targetPos: { x: width * 0.5, y: height * 0.43 },
       width,
       height,
+      bounds: viewBounds,
       waveNumber,
       bonusCoins,
       isFinalVictory,
@@ -139,13 +142,14 @@ export class BocataCinematic {
     return false;
   }
 
-  startGrandFinale({ startPos, width, height, onWrapSound = null, onSealSound = null, onComplete = null }) {
+  startGrandFinale({ startPos, width, height, bounds = null, onWrapSound = null, onSealSound = null, onComplete = null }) {
+    const viewBounds = bounds || { minX: 0, minY: 0, maxX: width, maxY: height, width, height };
     const streamers = [];
     for (let i = 0; i < 56; i += 1) {
       const fromTop = i < 36;
       streamers.push({
-        x: fromTop ? Math.random() * width : width * 0.5 + (Math.random() - 0.5) * 110,
-        y: fromTop ? -20 - Math.random() * 180 : height * 0.38 + (Math.random() - 0.5) * 50,
+        x: fromTop ? viewBounds.minX + Math.random() * viewBounds.width : width * 0.5 + (Math.random() - 0.5) * 110,
+        y: fromTop ? viewBounds.minY - 20 - Math.random() * 180 : height * 0.38 + (Math.random() - 0.5) * 50,
         vx: fromTop ? (Math.random() - 0.5) * 34 : (Math.random() - 0.5) * 195,
         vy: fromTop ? 74 + Math.random() * 88 : -105 - Math.random() * 135,
         gravity: fromTop ? 14 : 195,
@@ -180,6 +184,7 @@ export class BocataCinematic {
       targetPos: { x: width * 0.5, y: height * 0.38 },
       width,
       height,
+      bounds: viewBounds,
       streamers,
       sparkles,
       wrapFoldsSounded: 0,
@@ -191,7 +196,8 @@ export class BocataCinematic {
     };
   }
 
-  startDefeatBites({ startPos, width, height, onBiteSound = null, onComplete = null }) {
+  startDefeatBites({ startPos, width, height, bounds = null, onBiteSound = null, onComplete = null }) {
+    const viewBounds = bounds || { minX: 0, minY: 0, maxX: width, maxY: height, width, height };
     this.state = {
       mode: 'defeat_bites',
       elapsed: 0,
@@ -200,6 +206,7 @@ export class BocataCinematic {
       targetPos: { x: width * 0.5, y: height * 0.42 },
       width,
       height,
+      bounds: viewBounds,
       bitesTaken: 0,
       shakeTimer: 0,
       crumbs: [],
@@ -274,14 +281,15 @@ export class BocataCinematic {
     s.elapsed += dt;
 
     if (s.mode === 'wave_victory' || s.mode === 'grand_finale') {
+      const b = s.bounds || { minX: 0, minY: 0, maxY: s.height, width: s.width };
       for (const p of s.streamers) {
         p.vy += p.gravity * dt;
         p.x += (p.vx + Math.sin(s.elapsed * p.freq + p.phase) * 24) * dt;
         p.y += p.vy * dt;
         p.rot += p.vRot * dt;
-        if (p.y > s.height + 36) {
-          p.y = -24;
-          p.x = Math.random() * s.width;
+        if (p.y > b.maxY + 36) {
+          p.y = b.minY - 24;
+          p.x = b.minX + Math.random() * b.width;
           p.vy = 74 + Math.random() * 86;
         }
       }
@@ -400,9 +408,10 @@ export class BocataCinematic {
 
     ctx.save();
 
-    // Suave viñeta cálida para dar protagonismo al primer plano
+    // Suave viñeta cálida cubriendo toda la pantalla 1:1 visible
+    const b = s.bounds || { minX: 0, minY: 0, width: s.width, height: s.height };
     ctx.fillStyle = `rgba(14, 24, 38, ${0.34 * presence})`;
-    ctx.fillRect(0, 0, s.width, s.height);
+    ctx.fillRect(b.minX - 2, b.minY - 2, b.width + 4, b.height + 4);
 
     // Rayos de sol dorados giratorios detrás del bocata
     ctx.save();
@@ -530,10 +539,11 @@ export class BocataCinematic {
 
     ctx.save();
 
-    // Fondo suavemente oscurecido dramático
+    // Fondo suavemente oscurecido dramático en todo el viewport visible
+    const b = s.bounds || { minX: 0, minY: 0, width: s.width, height: s.height };
     const bgFade = clamp(t / 0.35, 0, 1) * (1 - clamp((t - (s.duration - 0.35)) / 0.35, 0, 1));
     ctx.fillStyle = `rgba(22, 14, 28, ${0.46 * bgFade})`;
-    ctx.fillRect(0, 0, s.width, s.height);
+    ctx.fillRect(b.minX - 2, b.minY - 2, b.width + 4, b.height + 4);
 
     // Bocata en primer plano siendo mordido y difuminándose
     if (bocataAlpha > 0.01) {
@@ -671,9 +681,10 @@ export class BocataCinematic {
 
     ctx.save();
 
-    // Fondo cálido festivo
+    // Fondo cálido festivo cubriendo toda la pantalla visible
+    const b = s.bounds || { minX: 0, minY: 0, width: s.width, height: s.height };
     ctx.fillStyle = `rgba(12, 22, 38, ${0.44 * enterT})`;
-    ctx.fillRect(0, 0, s.width, s.height);
+    ctx.fillRect(b.minX - 2, b.minY - 2, b.width + 4, b.height + 4);
 
     // Gran halo solar giratorio dorado de 12 haces
     ctx.save();

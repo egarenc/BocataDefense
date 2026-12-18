@@ -134,7 +134,6 @@
             <div class="hud-stats">
               <span class="hud-chip wave" id="hud-wave">Oleada 1/5</span>
               <span class="hud-chip coins" id="hud-coins"><span data-ui-icon="coin" data-size="sm"></span> 140</span>
-              <span class="hud-chip lives" id="hud-lives"><span data-ui-icon="bocata" data-size="sm"></span> 10</span>
             </div>
             <div class="hud-controls">
               <button id="btn-speed" class="btn btn-icon" title="Velocidad de juego">x1</button>
@@ -144,6 +143,10 @@
 
           <div class="canvas-wrapper">
             <canvas id="game-canvas"></canvas>
+            <div id="wave-banner" class="wave-banner hidden" aria-live="polite">
+              <div id="wave-banner-title" class="wave-banner-title">Oleada 1</div>
+              <div id="wave-banner-sub" class="wave-banner-sub">¡Protege el bocata!</div>
+            </div>
             <div id="game-toast" class="toast-banner"></div>
           </div>
 
@@ -161,11 +164,19 @@
           <footer class="game-dock">
             <!-- Inspector al tocar una torre ya construida -->
             <div id="tower-inspector" class="tower-inspector hidden">
-              <div class="inspector-header">
-                <strong id="inspector-title">Torre Nv.1</strong>
-                <button id="btn-close-inspector" class="btn btn-secondary btn-sm"><span data-ui-icon="close" data-size="xs"></span></button>
+              <div class="inspector-top">
+                <div class="inspector-thumb-wrap">
+                  <img id="inspector-sprite" class="inspector-sprite" alt="Torre seleccionada" />
+                </div>
+                <div class="inspector-meta">
+                  <div class="inspector-title-row">
+                    <strong id="inspector-title">Torre</strong>
+                    <span id="inspector-stars" class="inspector-stars"></span>
+                  </div>
+                  <div id="inspector-stats" class="inspector-stats"></div>
+                </div>
+                <button id="btn-close-inspector" class="btn btn-secondary btn-sm inspector-close-btn" aria-label="Cerrar inspector"><span data-ui-icon="close" data-size="xs"></span></button>
               </div>
-              <div id="inspector-stats" class="inspector-stats">Daño: 18 · Rango: 98</div>
               <div class="inspector-actions">
                 <button id="btn-upgrade-tower" class="btn btn-primary btn-sm"><span data-ui-icon="upgrade" data-size="xs"></span> Mejorar</button>
                 <button id="btn-sell-tower" class="btn btn-danger btn-sm"><span data-ui-icon="sell" data-size="xs"></span> Vender</button>
@@ -175,7 +186,7 @@
             <!-- Tienda de torres -->
             <div id="tower-shop-container">
               <div class="dock-row" style="margin-bottom: 6px">
-                <span id="dock-wave-hint" class="wave-hint">Toca un hueco (+) y elige torre</span>
+                <span id="dock-wave-hint" class="wave-hint">Elige torre o toca (+)</span>
                 <button id="btn-start-wave" class="btn btn-success btn-sm btn-wave-action"><span data-ui-icon="play" data-size="xs"></span> Oleada 1</button>
               </div>
               <div id="tower-shop" class="tower-shop"></div>
@@ -253,7 +264,7 @@
             </div>
             <button id="btn-settings-check-update" class="btn btn-secondary btn-sm"><span data-ui-icon="restart" data-size="sm"></span> Buscar actualización</button>
             <button id="btn-reset-progress" class="btn btn-danger btn-sm"><span data-ui-icon="trash" data-size="sm"></span> Reiniciar progreso guardado</button>
-            <p id="settings-version-label" class="muted-text" style="font-size: 11.5px; opacity: 0.8">Versión 1.2.0</p>
+            <p id="settings-version-label" class="muted-text" style="font-size: 11.5px; opacity: 0.8">Versión 1.3.0</p>
             <button id="btn-close-settings" class="btn btn-primary">Cerrar</button>
           </div>
         </div>

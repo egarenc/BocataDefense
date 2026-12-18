@@ -113,15 +113,15 @@
       "projectileColor": "#4ade80",
       "spritePath": "visual/assets/sprites/tower_repellent_spray.png"
     },
-    "crumb_launcher": {
-      "icon": "🥖",
-      "primaryLight": "#fdba74",
-      "primaryColor": "#f97316",
-      "primaryDark": "#9a3412",
-      "accentColor": "#fde68a",
-      "projectileLight": "#fef08a",
-      "projectileColor": "#d97706",
-      "spritePath": "visual/assets/sprites/tower_crumb_launcher.png"
+    "flash_camera": {
+      "icon": "📸",
+      "primaryLight": "#fef08a",
+      "primaryColor": "#f59e0b",
+      "primaryDark": "#b45309",
+      "accentColor": "#38bdf8",
+      "projectileLight": "#ffffff",
+      "projectileColor": "#fde047",
+      "spritePath": "visual/assets/sprites/tower_flash_camera.png"
     }
   },
   "enemies": {
@@ -141,7 +141,8 @@
       "bodyDark": "#94a3b8",
       "accentColor": "#f59e0b",
       "spritePath": "visual/assets/sprites/enemy_seagull.png",
-      "defaultFacing": "left"
+      "defaultFacing": "left",
+      "flightHeight": 18
     },
     "squirrel": {
       "icon": "🐿️",
@@ -159,7 +160,8 @@
       "bodyDark": "#475569",
       "accentColor": "#2dd4bf",
       "spritePath": "visual/assets/sprites/enemy_pigeon.png",
-      "defaultFacing": "right"
+      "defaultFacing": "right",
+      "flightHeight": 15
     },
     "hungry_dog": {
       "icon": "🐕",

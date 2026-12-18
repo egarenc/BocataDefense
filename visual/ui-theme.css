@@ -877,22 +877,29 @@ body {
   right: 6px;
 }
 
-/* Selector de niveles estilo tablero ilustrado de madera cálida */
+/* Selector de niveles estilo tablero ilustrado integrado sobre el fondo continuo */
 .screen-levels {
   overflow: hidden;
+  padding: 18px 0 0;
+}
+
+.screen-levels > .screen-header,
+.screen-levels > .muted-text {
+  padding-left: 18px;
+  padding-right: 18px;
 }
 
 .level-scroll-shell {
   flex: 1;
   min-height: 0;
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 .level-list {
   display: flex;
   flex-direction: column;
   gap: 13px;
-  padding: 2px 6px 26px 2px;
+  padding: 10px 18px 28px;
 }
 
 .level-card {
@@ -904,7 +911,7 @@ body {
   box-shadow:
     inset 0 3px 6px rgba(255, 232, 192, 0.32),
     inset 0 -4px 8px rgba(42, 20, 8, 0.45),
-    0 10px 20px rgba(8, 18, 30, 0.38);
+    0 5px 10px -2px rgba(10, 22, 36, 0.25);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1090,14 +1097,49 @@ body {
 
 .hud-chip.coins {
   color: #fde047;
+  transform-origin: center center;
 }
 
-.hud-chip.lives {
-  color: #fecaca;
+@keyframes hud-coin-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+    filter: brightness(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hud-chip.coins.coin-pop {
+  animation: hud-coin-pop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .hud-chip.wave {
   color: #bae6fd;
+}
+
+.hud-chip.wave.wave--active {
+  background: linear-gradient(180deg, #0e7490 0%, #164e63 100%);
+  color: #ecfeff;
+}
+
+.btn-speed-fast {
+  background-image:
+    repeating-linear-gradient(
+      -2deg,
+      rgba(255, 250, 228, 0.14) 0px,
+      rgba(255, 250, 228, 0.14) 3px,
+      rgba(138, 62, 10, 0.1) 3px,
+      rgba(138, 62, 10, 0.1) 9px
+    ),
+    linear-gradient(180deg, var(--wood-gold-light) 0%, var(--wood-gold-mid) 52%, var(--wood-gold-dark) 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 235, 0.65),
+    0 4px 0 #662e06,
+    0 0 12px rgba(253, 224, 71, 0.45);
 }
 
 .hud-controls {
@@ -1146,6 +1188,77 @@ body {
 
 .toast-banner.visible {
   opacity: 1;
+}
+
+/* Cartel animado de inicio de oleada sobre el mapa (sin bloquear toques) */
+.wave-banner {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.84);
+  min-width: min(74vw, 240px);
+  max-width: min(88vw, 310px);
+  padding: 11px 20px 12px;
+  border-radius: 22px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  background-image:
+    repeating-linear-gradient(
+      -2deg,
+      rgba(255, 244, 214, 0.08) 0px,
+      rgba(255, 244, 214, 0.08) 3px,
+      rgba(48, 22, 6, 0.1) 3px,
+      rgba(48, 22, 6, 0.1) 9px
+    ),
+    linear-gradient(180deg, #b87a43 0%, #7d471d 58%, #542d10 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 240, 200, 0.45),
+    inset 0 -4px 8px rgba(42, 18, 6, 0.48),
+    0 6px 0 #3a1d08,
+    0 16px 30px rgba(8, 14, 24, 0.55);
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wave-banner.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.wave-banner.wave-banner--final {
+  background-image:
+    repeating-linear-gradient(
+      -2deg,
+      rgba(255, 232, 225, 0.1) 0px,
+      rgba(255, 232, 225, 0.1) 3px,
+      rgba(90, 18, 12, 0.12) 3px,
+      rgba(90, 18, 12, 0.12) 9px
+    ),
+    linear-gradient(180deg, #f97316 0%, #dc2626 55%, #991b1b 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 236, 210, 0.52),
+    inset 0 -4px 8px rgba(72, 12, 12, 0.5),
+    0 6px 0 #5c0f0f,
+    0 16px 32px rgba(14, 8, 12, 0.6);
+}
+
+.wave-banner-title {
+  font-family: var(--font-cartoon);
+  font-size: 18px;
+  font-weight: 700;
+  color: #fffbeb;
+  letter-spacing: 0.4px;
+  text-shadow: 0 2.5px 0 rgba(52, 20, 6, 0.8);
+}
+
+.wave-banner-sub {
+  margin-top: 3px;
+  font-family: var(--font-cartoon);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fde68a;
+  text-shadow: 0 1.5px 0 rgba(42, 16, 4, 0.72);
 }
 
 /* Dock inferior estilo mostrador de madera cálida (altura fija para evitar saltos/resize del mapa) */
@@ -1225,14 +1338,15 @@ body {
 
 /* Tarjetas de torres como fichas de madera redondeada */
 .tower-card {
+  position: relative;
   background: linear-gradient(180deg, #b87a43 0%, #834e23 100%);
   border: none;
   border-radius: 14px;
-  padding: 7px 4px;
+  padding: 5px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   color: #fffbeb;
   cursor: pointer;
   font-family: inherit;
@@ -1241,6 +1355,37 @@ body {
     0 4px 0 #4d290e,
     0 6px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.tower-card .t-role {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-family: var(--font-cartoon);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4.5px;
+  border-radius: 6px;
+  color: #fffef5;
+  box-shadow: 0 1.5px 2px rgba(20, 10, 4, 0.35);
+  pointer-events: none;
+}
+
+.tower-card .t-role--single {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+}
+
+.tower-card .t-role--slow {
+  background: linear-gradient(180deg, #22d3ee 0%, #0e7490 100%);
+}
+
+.tower-card .t-role--splash {
+  background: linear-gradient(180deg, #4ade80 0%, #15803d 100%);
+}
+
+.tower-card .t-role--sniper {
+  background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%);
 }
 
 .tower-card:active {
@@ -1266,8 +1411,8 @@ body {
 }
 
 .tower-card .t-sprite {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   filter: drop-shadow(0 3px 4px rgba(38, 16, 4, 0.45));
   pointer-events: none;
@@ -1275,14 +1420,14 @@ body {
 
 .tower-card .t-name {
   font-family: var(--font-cartoon);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   text-shadow: 0 1.5px 0 rgba(48, 22, 6, 0.72);
 }
 
 .tower-card .t-cost {
   font-family: var(--font-cartoon);
-  font-size: 11.5px;
+  font-size: 11px;
   color: #fef08a;
   font-weight: 700;
   display: inline-flex;
@@ -1291,40 +1436,160 @@ body {
   text-shadow: 0 1.5px 0 rgba(48, 22, 6, 0.72);
 }
 
-/* Inspector de torre seleccionada */
+/* Inspector enriquecido de torre seleccionada (encaja dentro del dock fijo sin redimensionar) */
 .tower-inspector {
-  background: linear-gradient(180deg, #623719 0%, #42230e 100%);
+  background: linear-gradient(180deg, #6a3d1c 0%, #44240e 100%);
   border-radius: var(--radius-md);
-  padding: 10px 11px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  box-shadow: inset 0 2px 5px rgba(255, 230, 190, 0.22);
+  gap: 6px;
+  box-shadow: inset 0 2px 5px rgba(255, 230, 190, 0.25);
 }
 
 .tower-inspector.hidden {
   display: none;
 }
 
-.inspector-header {
+.inspector-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+}
+
+.inspector-thumb-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #c68449 0%, #7a441a 75%, #4d270c 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 240, 210, 0.42),
+    0 3px 6px rgba(18, 8, 2, 0.42);
+}
+
+.inspector-sprite {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(28, 12, 4, 0.48));
+}
+
+.inspector-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inspector-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.inspector-title-row strong {
+  font-family: var(--font-cartoon);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fffbeb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1.5px 0 rgba(48, 22, 6, 0.72);
+}
+
+.inspector-stars {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.inspector-stars .stars-row {
+  gap: 1px;
 }
 
 .inspector-stats {
-  font-size: 12px;
-  color: var(--cream-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(34, 15, 5, 0.56);
+  font-family: var(--font-cartoon);
+  font-size: 10px;
+  font-weight: 700;
+  color: #fdecc8;
+  white-space: nowrap;
+}
+
+.stat-pill-label {
+  opacity: 0.76;
+  font-weight: 600;
+}
+
+.stat-pill-delta {
+  color: #86efac;
+  font-weight: 700;
+}
+
+.inspector-close-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border-radius: 11px !important;
+}
+
+.inspector-close-btn::before,
+.inspector-close-btn::after,
+.inspector-actions .btn::before,
+.inspector-actions .btn::after {
+  display: none !important;
 }
 
 .inspector-actions {
   display: flex;
   gap: 8px;
+  height: 34px;
 }
 
 .inspector-actions .btn {
   flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px !important;
+  font-size: clamp(11px, 3.1vw, 12.5px) !important;
+  line-height: 1;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.inspector-actions .btn-cost-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(58, 22, 6, 0.32);
+  color: #fef08a;
+  font-size: 0.92em;
+  line-height: 1.15;
+  flex-shrink: 0;
 }
 
 /* Barra QA opcional */
@@ -1776,8 +2041,33 @@ body {
   border-radius: 0 12px 12px 0;
 }
 
+/* En el selector de niveles se difuminan las propias tarjetas con máscara transparente
+   para no superponer ningún rectángulo de color distinto sobre el fondo principal */
 .screen-levels .scroll-shell.has-more-end::after {
-  background: linear-gradient(180deg, rgba(46, 63, 94, 0) 0%, rgba(30, 48, 72, 0.78) 100%);
+  display: none;
+}
+
+.level-scroll-shell.has-more-end:not(.has-more-start) .scroll-viewport {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+
+.level-scroll-shell.has-more-start:not(.has-more-end) .scroll-viewport {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 100%);
+}
+
+.level-scroll-shell.has-more-start.has-more-end .scroll-viewport {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+}
+
+.level-scroll-shell .touch-scroll-thumb--vertical {
+  right: 4px;
+}
+
+.level-scroll-shell.is-scrollable:not(.is-scrolling) .touch-scroll-thumb {
+  opacity: 0;
 }
 
 /* Píldora flotante mínima (3px, cálida y traslúcida, sin carril gris ni flechas) */
